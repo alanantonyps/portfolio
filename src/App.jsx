@@ -45,6 +45,11 @@ import {
   BadgeCheck,
   Sparkles,
   Star,
+  MessageSquare,
+  User,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react"
 
 /* ------------------------------------------------------------------ */
@@ -442,7 +447,7 @@ function TiltCard({ children, className, intensity = 10 }) {
 /*  MAGNETIC BUTTON                                                    */
 /* ------------------------------------------------------------------ */
 
-function MagneticButton({ children, className, onClick, href, target, rel }) {
+function MagneticButton({ children, className, onClick, href, target, rel, type, disabled }) {
   const ref = useRef(null)
   const shouldReduceMotion = useReducedMotion()
   const x = useSpring(0, { stiffness: 400, damping: 30 })
@@ -455,7 +460,7 @@ function MagneticButton({ children, className, onClick, href, target, rel }) {
   }
   const Component = href ? motion.a : motion.button
   return (
-    <Component ref={ref} href={href} target={target} rel={rel} onClick={onClick} onMouseMove={handleMouseMove} onMouseLeave={() => { x.set(0); y.set(0) }} style={{ x, y }} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className={className}>{children}</Component>
+    <Component ref={ref} href={href} target={target} rel={rel} onClick={onClick} type={type} disabled={disabled} onMouseMove={handleMouseMove} onMouseLeave={() => { x.set(0); y.set(0) }} style={{ x, y }} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className={className}>{children}</Component>
   )
 }
 
@@ -544,7 +549,7 @@ function Hero() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  STATS / SKILLS / EXPERIENCE / EDUCATION / PROJECTS (same as before) */
+/*  STATS / SKILLS / EXPERIENCE / EDUCATION / PROJECTS                 */
 /* ------------------------------------------------------------------ */
 
 function StatItem({ stat }) {
@@ -787,7 +792,6 @@ function Certifications() {
                     e.currentTarget.style.borderColor = 'transparent'
                   }}
                 >
-                  {/* Visible gradient overlay on hover */}
                   <motion.div 
                     className={`absolute inset-0 bg-gradient-to-br ${theme.gradientOverlay} opacity-0 transition-opacity duration-500 group-hover:opacity-100`}
                   />
@@ -839,32 +843,269 @@ function Certifications() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  CONTACT                                                            */
+/*  CONTACT - UPDATED WITH WEB3FORMS INTEGRATION                       */
 /* ------------------------------------------------------------------ */
 
 function Contact() {
   const [copied, setCopied] = useState(false)
-  const copyEmail = useCallback(() => { navigator.clipboard.writeText(profile.email); setCopied(true); setTimeout(() => setCopied(false), 2000) }, [])
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  })
+  const [formStatus, setFormStatus] = useState("idle") // idle, sending, sent, error
+  const [charCount, setCharCount] = useState(0)
+
+  // IMPORTANT: Replace with your actual Web3Forms access key
+  // Get your free access key at https://web3forms.com/
+  const WEB3FORMS_ACCESS_KEY = "1c1e4594-402c-4a2b-a1c3-357dc69c10e8"
+
+  const copyEmail = useCallback(() => { 
+    navigator.clipboard.writeText(profile.email); 
+    setCopied(true); 
+    setTimeout(() => setCopied(false), 2000) 
+  }, [])
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target
+    setFormData(prev => ({ ...prev, [name]: value }))
+    if (name === "message") {
+      setCharCount(value.length)
+    }
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setFormStatus("sending")
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          name: formData.name,
+          email: formData.email,
+          subject: formData.subject || "Portfolio Contact Message",
+          message: formData.message,
+          from_name: "Portfolio Contact Form",
+          botcheck: false,
+        })
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        setFormStatus("sent")
+        setFormData({ name: "", email: "", subject: "", message: "" })
+        setCharCount(0)
+        setTimeout(() => setFormStatus("idle"), 5000)
+      } else {
+        throw new Error(data.message || "Failed to send message")
+      }
+    } catch (error) {
+      console.error("Error sending message:", error)
+      setFormStatus("error")
+      setTimeout(() => setFormStatus("idle"), 5000)
+    }
+  }
+
   return (
     <section id="contact" className="relative">
       <ScrollReveal><SectionHeading overline="Get In Touch">Let's <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">Connect</span></SectionHeading></ScrollReveal>
+      
       <div className="mx-auto max-w-4xl">
         <ScrollReveal delay={0.15}>
-          <motion.div whileHover={{ scale: 1.01 }} className="cursor-glow relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 p-12 text-center ring-1 ring-white/10 md:p-16">
+          <motion.div whileHover={{ scale: 1.01 }} className="cursor-glow relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 p-8 md:p-12 ring-1 ring-white/10">
             <motion.div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-purple-500/10" animate={{ backgroundPosition: ["0% 0%", "100% 100%", "0% 0%"] }} transition={{ duration: 8, repeat: Infinity, ease: "linear" }} />
+            
             <div className="relative">
-              <motion.div whileHover={{ rotate: 360 }} transition={{ duration: 0.6 }} className="mx-auto mb-8 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-400 ring-1 ring-white/20 shadow-lg"><Mail className="h-10 w-10 text-white" /></motion.div>
-              <motion.div animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, repeat: Infinity }} className="mb-8 inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-6 py-2.5 text-sm font-medium text-emerald-400 ring-1 ring-emerald-400/30"><span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" /></span>Available for Opportunities</motion.div>
-              <p className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-slate-400">I'm currently available for developer, UI, and QA roles. I typically respond within 24 hours.</p>
-              <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <MagneticButton href={`mailto:${profile.email}`} className="group relative inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 px-8 py-4 font-semibold text-white shadow-lg shadow-cyan-500/25 transition-all hover:shadow-cyan-500/50">
-                  <span className="relative z-10 flex items-center gap-3"><Mail className="h-5 w-5" /><span>{profile.email}</span><Send className="h-4 w-4 transition-all group-hover:translate-x-1" /></span>
-                </MagneticButton>
-                <MagneticButton onClick={copyEmail} className="group relative inline-flex items-center gap-2 overflow-hidden rounded-2xl bg-white/5 px-8 py-4 font-semibold text-white ring-1 ring-white/10 transition-all hover:bg-white/10 hover:ring-cyan-400/50">
-                  {copied ? <><Check className="h-5 w-5 text-emerald-400" /><span>Copied!</span></> : <><Copy className="h-5 w-5" /><span>Copy Email</span></>}
-                </MagneticButton>
+              {/* Header */}
+              <div className="text-center mb-12">
+                <motion.div whileHover={{ rotate: 360 }} transition={{ duration: 0.6 }} className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-400 ring-1 ring-white/20 shadow-lg">
+                  <Handshake className="h-10 w-10 text-white" />
+                </motion.div>
+                
+                <motion.div animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, repeat: Infinity }} className="mb-6 inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-6 py-2.5 text-sm font-medium text-emerald-400 ring-1 ring-emerald-400/30">
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                  </span>
+                  Available for Opportunities
+                </motion.div>
+                
+                <p className="mx-auto mb-8 max-w-xl text-lg leading-relaxed text-slate-400">
+                  Have a project in mind or want to discuss an opportunity? Send me a message and I'll get back to you within 24 hours.
+                </p>
               </div>
-              <motion.div whileHover={{ scale: 1.05 }} className="mt-8 inline-flex items-center gap-2 rounded-full bg-white/5 px-6 py-3 text-sm text-slate-400 ring-1 ring-white/10"><Clock className="h-4 w-4 text-cyan-400" /><span>Average response time: 24 hours</span></motion.div>
+
+              {/* Contact Form */}
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Name Field */}
+                  <motion.div whileHover={{ scale: 1.02 }} className="relative">
+                    <label htmlFor="name" className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300">
+                      <User className="h-4 w-4 text-cyan-400" />
+                      Your Name
+                    </label>
+                    <input
+                      type="text"
+                      id="name"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleInputChange}
+                      required
+                      placeholder="John Doe"
+                      className="w-full rounded-xl bg-white/5 px-4 py-3 text-white placeholder-slate-500 ring-1 ring-white/10 transition-all focus:ring-2 focus:ring-cyan-400/50 focus:outline-none hover:bg-white/10"
+                    />
+                  </motion.div>
+
+                  {/* Email Field */}
+                  <motion.div whileHover={{ scale: 1.02 }} className="relative">
+                    <label htmlFor="email" className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300">
+                      <Mail className="h-4 w-4 text-cyan-400" />
+                      Your Email
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                      required
+                      placeholder="john@example.com"
+                      className="w-full rounded-xl bg-white/5 px-4 py-3 text-white placeholder-slate-500 ring-1 ring-white/10 transition-all focus:ring-2 focus:ring-cyan-400/50 focus:outline-none hover:bg-white/10"
+                    />
+                  </motion.div>
+                </div>
+
+                {/* Subject Field */}
+                <motion.div whileHover={{ scale: 1.02 }} className="relative">
+                  <label htmlFor="subject" className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300">
+                    <Briefcase className="h-4 w-4 text-cyan-400" />
+                    Subject
+                  </label>
+                  <input
+                    type="text"
+                    id="subject"
+                    name="subject"
+                    value={formData.subject}
+                    onChange={handleInputChange}
+                    placeholder="Project Inquiry, Job Opportunity, Collaboration..."
+                    className="w-full rounded-xl bg-white/5 px-4 py-3 text-white placeholder-slate-500 ring-1 ring-white/10 transition-all focus:ring-2 focus:ring-cyan-400/50 focus:outline-none hover:bg-white/10"
+                  />
+                </motion.div>
+
+                {/* Message Field */}
+                <motion.div whileHover={{ scale: 1.02 }} className="relative">
+                  <label htmlFor="message" className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300">
+                    <MessageSquare className="h-4 w-4 text-cyan-400" />
+                    Your Message
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    value={formData.message}
+                    onChange={handleInputChange}
+                    required
+                    rows="5"
+                    maxLength="1000"
+                    placeholder="Tell me about your project or opportunity..."
+                    className="w-full resize-none rounded-xl bg-white/5 px-4 py-3 text-white placeholder-slate-500 ring-1 ring-white/10 transition-all focus:ring-2 focus:ring-cyan-400/50 focus:outline-none hover:bg-white/10"
+                  />
+                  <div className="mt-2 flex justify-between items-center">
+                    <span className="text-xs text-slate-500">
+                      {charCount}/1000 characters
+                    </span>
+                    {formData.message.length > 0 && (
+                      <motion.span
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="text-xs text-cyan-400"
+                      >
+                        Message ready to send
+                      </motion.span>
+                    )}
+                  </div>
+                </motion.div>
+
+                {/* Submit Button */}
+                <motion.div className="flex justify-center">
+                  <MagneticButton 
+                    type="submit"
+                    disabled={formStatus === "sending"}
+                    className="group relative inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 px-8 py-4 font-semibold text-white shadow-lg shadow-cyan-500/25 transition-all hover:shadow-cyan-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {formStatus === "sending" ? (
+                      <>
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        <span>Sending...</span>
+                      </>
+                    ) : formStatus === "sent" ? (
+                      <>
+                        <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+                        <span>Message Sent Successfully!</span>
+                      </>
+                    ) : formStatus === "error" ? (
+                      <>
+                        <AlertCircle className="h-5 w-5 text-red-400" />
+                        <span>Failed to Send - Try Again</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-5 w-5 transition-all group-hover:translate-x-1" />
+                        <span>Send Message</span>
+                      </>
+                    )}
+                  </MagneticButton>
+                </motion.div>
+
+                {/* Status Message */}
+                <AnimatePresence>
+                  {formStatus === "sent" && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -20 }}
+                      className="text-center"
+                    >
+                      <p className="text-emerald-400 font-medium">
+                        Thank you for your message! I'll get back to you within 24 hours.
+                      </p>
+                    </motion.div>
+                  )}
+                  {formStatus === "error" && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -20 }}
+                      className="text-center"
+                    >
+                      <p className="text-red-400 font-medium">
+                        Something went wrong. Please try again or email me directly.
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </form>
+
+              {/* Alternative Contact Options */}
+              <div className="mt-12 pt-8 border-t border-white/10">
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                  <MagneticButton onClick={copyEmail} className="group relative inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-white/5 px-6 py-3 font-semibold text-white ring-1 ring-white/10 transition-all hover:bg-white/10 hover:ring-cyan-400/50">
+                    {copied ? <><Check className="h-5 w-5 text-emerald-400" /><span className="text-sm">Email Copied!</span></> : <><Copy className="h-5 w-5" /><span className="text-sm">Copy Email Address</span></>}
+                  </MagneticButton>
+                  
+                  <motion.div whileHover={{ scale: 1.05 }} className="inline-flex items-center gap-2 rounded-full bg-white/5 px-6 py-3 text-sm text-slate-400 ring-1 ring-white/10">
+                    <Clock className="h-4 w-4 text-cyan-400" />
+                    <span>Average response time: 24 hours</span>
+                  </motion.div>
+                </div>
+              </div>
             </div>
           </motion.div>
         </ScrollReveal>
@@ -885,24 +1126,61 @@ function Navigation() {
       setIsScrolled(window.scrollY > 50)
       const sections = ["hero", "capabilities", "buildlog", "education", "work", "credentials", "contact"]
       const scrollPos = window.scrollY + 200
-      for (const section of sections) { const element = document.getElementById(section); if (element && element.offsetTop <= scrollPos && element.offsetTop + element.offsetHeight > scrollPos) { setActiveSection(section); break } }
+      for (const section of sections) { 
+        const element = document.getElementById(section); 
+        if (element && element.offsetTop <= scrollPos && element.offsetTop + element.offsetHeight > scrollPos) { 
+          setActiveSection(section); 
+          break 
+        } 
+      }
     }
-    window.addEventListener("scroll", handleScroll); return () => window.removeEventListener("scroll", handleScroll)
+    window.addEventListener("scroll", handleScroll); 
+    return () => window.removeEventListener("scroll", handleScroll)
   }, [])
+  
   const scrollTo = (id) => { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }) }
+  
   const navItems = [
-    { id: "capabilities", label: "Skills", icon: Zap }, { id: "buildlog", label: "Experience", icon: Briefcase },
-    { id: "education", label: "Education", icon: GraduationCap }, { id: "work", label: "Projects", icon: Rocket },
-    { id: "credentials", label: "Certs", icon: Award }, { id: "contact", label: "Contact", icon: Mail },
+    { id: "capabilities", label: "Skills", icon: Zap }, 
+    { id: "buildlog", label: "Experience", icon: Briefcase },
+    { id: "education", label: "Education", icon: GraduationCap }, 
+    { id: "work", label: "Projects", icon: Rocket },
+    { id: "credentials", label: "Certs", icon: Award }, 
+    { id: "contact", label: "Contact", icon: Mail },
   ]
+  
   return (
-    <motion.nav initial={{ y: -100, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease: "easeOut" }} className={cn("fixed left-1/2 top-6 z-40 -translate-x-1/2 transition-all duration-300", isScrolled ? "rounded-2xl bg-slate-900/90 px-6 py-3 shadow-2xl ring-1 ring-cyan-400/20 backdrop-blur-xl" : "bg-transparent px-6 py-3")}>
+    <motion.nav 
+      initial={{ y: -100, opacity: 0 }} 
+      animate={{ y: 0, opacity: 1 }} 
+      transition={{ duration: 0.6, ease: "easeOut" }} 
+      className={cn(
+        "fixed left-1/2 top-6 z-40 -translate-x-1/2 transition-all duration-300", 
+        isScrolled ? "rounded-2xl bg-slate-900/90 px-6 py-3 shadow-2xl ring-1 ring-cyan-400/20 backdrop-blur-xl" : "bg-transparent px-6 py-3"
+      )}
+    >
       <div className="flex items-center gap-1">
         {navItems.map((item) => (
-          <button key={item.id} onClick={() => scrollTo(item.id)} className={cn("group relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300", activeSection === item.id ? "bg-gradient-to-r from-cyan-400/10 to-purple-400/10 text-cyan-400" : "text-slate-400 hover:text-white")}>
-            <item.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110", activeSection === item.id ? "text-cyan-400" : "text-slate-500")} />
+          <button 
+            key={item.id} 
+            onClick={() => scrollTo(item.id)} 
+            className={cn(
+              "group relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300", 
+              activeSection === item.id ? "bg-gradient-to-r from-cyan-400/10 to-purple-400/10 text-cyan-400" : "text-slate-400 hover:text-white"
+            )}
+          >
+            <item.icon className={cn(
+              "h-4 w-4 transition-transform group-hover:scale-110", 
+              activeSection === item.id ? "text-cyan-400" : "text-slate-500"
+            )} />
             <span className="hidden md:inline">{item.label}</span>
-            {activeSection === item.id && <motion.div layoutId="activeNav" className="absolute inset-0 rounded-xl bg-gradient-to-r from-cyan-400/10 to-purple-400/10" transition={{ type: "spring", stiffness: 500, damping: 35 }} />}
+            {activeSection === item.id && (
+              <motion.div 
+                layoutId="activeNav" 
+                className="absolute inset-0 rounded-xl bg-gradient-to-r from-cyan-400/10 to-purple-400/10" 
+                transition={{ type: "spring", stiffness: 500, damping: 35 }} 
+              />
+            )}
           </button>
         ))}
       </div>
@@ -920,19 +1198,50 @@ function Footer() {
     { href: profile.links.linkedin, label: "LinkedIn", Icon: LinkedinIcon, gradient: "from-blue-400 to-cyan-400" },
     { href: profile.links.github, label: "GitHub", Icon: GithubIcon, gradient: "from-purple-400 to-pink-400" },
   ]
+  
   return (
-    <motion.footer initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="relative mt-32 border-t border-white/10 pt-12 text-center">
-      <motion.div whileHover={{ rotate: 360 }} transition={{ duration: 0.6 }} className="mx-auto -mt-9 mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-400 text-lg font-bold text-white shadow-lg shadow-cyan-400/25">AA</motion.div>
+    <motion.footer 
+      initial={{ opacity: 0 }} 
+      whileInView={{ opacity: 1 }} 
+      viewport={{ once: true }} 
+      className="relative mt-32 border-t border-white/10 pt-12 text-center"
+    >
+      <motion.div 
+        whileHover={{ rotate: 360 }} 
+        transition={{ duration: 0.6 }} 
+        className="mx-auto -mt-9 mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-400 text-lg font-bold text-white shadow-lg shadow-cyan-400/25"
+      >
+        AA
+      </motion.div>
+      
       <p className="mb-1 font-display text-xl font-bold text-white">{profile.name}</p>
       <p className="mb-6 text-sm text-slate-400">{profile.role}</p>
+      
       <div className="flex items-center justify-center gap-4">
         {socials.map(({ href, label, Icon, gradient }) => (
-          <motion.a key={label} href={href} target="_blank" rel="noreferrer" whileHover={{ y: -6, scale: 1.1 }} whileTap={{ scale: 0.9 }} aria-label={label} className={`group relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white/5 text-slate-400 ring-1 ring-white/10 transition-all hover:bg-gradient-to-br ${gradient} hover:text-white hover:shadow-lg`}>
+          <motion.a 
+            key={label} 
+            href={href} 
+            target="_blank" 
+            rel="noreferrer" 
+            whileHover={{ y: -6, scale: 1.1 }} 
+            whileTap={{ scale: 0.9 }} 
+            aria-label={label} 
+            className={`group relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white/5 text-slate-400 ring-1 ring-white/10 transition-all hover:bg-gradient-to-br ${gradient} hover:text-white hover:shadow-lg`}
+          >
             <Icon className="h-6 w-6 transition-transform group-hover:scale-110" />
           </motion.a>
         ))}
       </div>
-      <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mt-8 pb-8 text-sm text-slate-600">Built with React · Tailwind CSS · Framer Motion</motion.p>
+      
+      <motion.p 
+        initial={{ opacity: 0 }} 
+        whileInView={{ opacity: 1 }} 
+        transition={{ delay: 0.5 }} 
+        className="mt-8 pb-8 text-sm text-slate-600"
+      >
+        Built with React · Tailwind CSS · Framer Motion
+      </motion.p>
     </motion.footer>
   )
 }
@@ -944,13 +1253,18 @@ function Footer() {
 export default function App() {
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, mass: 0.1 })
+  
   return (
     <main className="relative min-h-screen overflow-x-hidden bg-slate-950">
-      <motion.div style={{ scaleX }} className="fixed left-0 top-0 z-50 h-1 w-full origin-left bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400" />
+      <motion.div 
+        style={{ scaleX }} 
+        className="fixed left-0 top-0 z-50 h-1 w-full origin-left bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400" 
+      />
       <AnimatedBackground />
       <CustomCursor />
       <HireMeButton />
       <Navigation />
+      
       <div className="relative z-10 mx-auto max-w-6xl px-6 pb-16">
         <Hero />
         <div className="space-y-32 py-16">
