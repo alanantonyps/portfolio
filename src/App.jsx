@@ -1,60 +1,66 @@
 /* ------------------------------------------------------------------ */
-/*  APP.JSX — ELITE PORTFOLIO v7 (IMPROVED GLOW)                      */
+/*  APP.JSX — OBSIDIAN PORTFOLIO v10                                   */
 /* ------------------------------------------------------------------ */
 
-"use client"
-
-import { useEffect, useRef, useState, useCallback } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import {
   AnimatePresence,
+  MotionConfig,
+  animate,
   motion,
-  useAnimation,
+  useAnimationFrame,
   useInView,
+  useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
+  useTransform,
 } from "framer-motion"
 import {
-  ArrowDown,
+  AlertCircle,
+  ArrowUp,
   ArrowUpRight,
   Award,
+  BadgeCheck,
+  Bot,
+  Brain,
   Briefcase,
   Building2,
   Check,
-  ChevronRight,
+  CheckCircle2,
   Clock,
+  Code2,
   Copy,
-  ExternalLink,
+  Cpu,
+  Database,
+  GitBranch,
   GraduationCap,
-  Handshake,
+  Layers,
+  Loader2,
   Mail,
   MapPin,
-  Network,
+  MessageSquare,
+  Pause,
+  Play,
   Recycle,
   Rocket,
   Send,
   Server,
   ShieldCheck,
   Smartphone,
+  Sparkles,
+  Target,
+  Webhook,
   X,
   Zap,
-  Code2,
-  Cpu,
-  Layers,
-  Trophy,
-  BadgeCheck,
-  Sparkles,
-  Star,
-  MessageSquare,
-  User,
-  Loader2,
-  CheckCircle2,
-  AlertCircle,
 } from "lucide-react"
 
 /* ------------------------------------------------------------------ */
 /*  DATA                                                               */
 /* ------------------------------------------------------------------ */
+
+const WEB3FORMS_ACCESS_KEY = "1c1e4594-402c-4a2b-a1c3-357dc69c10e8"
 
 const profile = {
   name: "Alan Antony P S",
@@ -78,8 +84,22 @@ const profile = {
 
 const projectsData = [
   {
+    id: "rcss-grievance",
+    title: "RCSS Grievance Redressal Portal",
+    subtitle: "Institutional Grievance Management & UI Modernization",
+    tech: ["PHP", "MySQL", "JavaScript", "HTML5", "CSS3"],
+    summary:
+      "Purpose-built web portal for Rajagiri College of Social Sciences enabling students and staff to submit, track, and resolve grievances transparently, backed by role-based dashboards, OTP recovery, and automated email alerts.",
+    details: [
+      "Engineered the backend architecture and relational database workflows in PHP and MySQL for Rajagiri College of Social Sciences (RLabZ).",
+      "Implemented secure role-based dashboards for students, faculty, and administrators to submit, track, and resolve grievances.",
+      "Integrated OTP-based password recovery, automated email notifications, and cPanel production deployment.",
+    ],
+    Icon: MessageSquare,
+    accent: "jade",
+  },
+  {
     id: "clean-eco",
-    tag: "01",
     title: "Clean Eco",
     subtitle: "Waste Management Ecosystem",
     tech: ["Flutter", "Django", "Python", "MySQL"],
@@ -91,11 +111,10 @@ const projectsData = [
       "Designed an admin web dashboard for municipal staff to manage schedules, vendors, and analytics.",
     ],
     Icon: Recycle,
-    gradient: "from-emerald-400 via-green-500 to-teal-400",
+    accent: "gold",
   },
   {
     id: "itact-advisor",
-    tag: "02",
     title: "ITAct Advisor",
     subtitle: "Cybersecurity Legal AI Assistant",
     tech: ["PHP", "Ollama AI", "MySQL", "JavaScript"],
@@ -107,28 +126,49 @@ const projectsData = [
       "Focused on privacy by running language models locally rather than relying on third-party cloud APIs.",
     ],
     Icon: ShieldCheck,
-    gradient: "from-violet-400 via-purple-500 to-fuchsia-400",
+    accent: "ice",
   },
 ]
 
 const skillsData = [
   {
     category: "Frontend & Mobile",
-    skills: ["Flutter", "React", "JavaScript", "Dart", "Tailwind CSS"],
+    skills: [
+      { name: "Flutter", level: 90 },
+      { name: "React", level: 85 },
+      { name: "JavaScript", level: 88 },
+      { name: "Dart", level: 86 },
+      { name: "HTML5", level: 95 },
+      { name: "CSS3", level: 92 },
+      { name: "Tailwind CSS", level: 88 },
+    ],
     Icon: Smartphone,
-    gradient: "from-cyan-400 via-blue-500 to-indigo-400",
+    accent: "jade",
   },
   {
     category: "Backend & Core",
-    skills: ["Django", "Python", "PHP", "Node.js", "MySQL", "Git"],
+    skills: [
+      { name: "Django", level: 88 },
+      { name: "Python", level: 90 },
+      { name: "PHP", level: 87 },
+      { name: "Node.js", level: 80 },
+      { name: "MySQL", level: 89 },
+      { name: "REST APIs", level: 86 },
+      { name: "Git", level: 85 },
+    ],
     Icon: Server,
-    gradient: "from-amber-400 via-orange-500 to-red-400",
+    accent: "gold",
   },
   {
     category: "AI & Integration",
-    skills: ["Ollama AI", "LLM Integration", "Chatbot Development", "AI-powered Solutions"],
+    skills: [
+      { name: "Ollama AI", level: 85 },
+      { name: "LLM Integration", level: 84 },
+      { name: "Chatbot Development", level: 88 },
+      { name: "AI-powered Solutions", level: 82 },
+    ],
     Icon: Cpu,
-    gradient: "from-rose-400 via-pink-500 to-fuchsia-400",
+    accent: "ice",
   },
 ]
 
@@ -140,7 +180,6 @@ const experienceData = [
     description:
       "Developed a dual-platform solution (Mobile + Web) for urban waste scheduling, recycling marketplace, and logistics optimization using Flutter and Django.",
     Icon: Recycle,
-    gradient: "from-emerald-400 via-green-500 to-teal-400",
   },
   {
     title: "ITAct Advisor — Cybersecurity Legal AI Assistant",
@@ -149,7 +188,14 @@ const experienceData = [
     description:
       "Created a hybrid chatbot delivering instant guidance on Indian IT Act provisions using integrated local Large Language Models with PHP and Ollama AI.",
     Icon: ShieldCheck,
-    gradient: "from-violet-400 via-purple-500 to-fuchsia-400",
+  },
+  {
+    title: "RCSS Grievance Redressal Portal",
+    company: "Rajagiri College of Social Sciences (RLabZ)",
+    period: "2026",
+    description:
+      "Purpose-built web portal for Rajagiri College of Social Sciences enabling students and staff to submit, track, and resolve grievances transparently, backed by role-based dashboards, OTP recovery, and automated email alerts.",
+    Icon: MessageSquare,
   },
 ]
 
@@ -165,7 +211,8 @@ const educationData = [
     degree: "BSc Computer Science",
     school: "St. Albert's College (Autonomous), Ernakulam",
     period: "2023 — 2026",
-    description: "Graduated with a strong foundation in computer science, programming, and software development.",
+    description:
+      "Graduated with a strong foundation in computer science, programming, and software development.",
     status: "completed",
   },
 ]
@@ -177,7 +224,8 @@ const certificationsData = [
     brand: "google",
     date: "2024",
     credential: "Professional Certificate",
-    description: "Comprehensive training in cybersecurity fundamentals, threat detection, and security best practices.",
+    description:
+      "Comprehensive training in cybersecurity fundamentals, threat detection, and security best practices.",
   },
   {
     title: "Data Analytics with Python",
@@ -185,7 +233,8 @@ const certificationsData = [
     brand: "ibm",
     date: "2024",
     credential: "SkillsBuild Badge",
-    description: "Advanced data analysis techniques using Python, pandas, and data visualization tools.",
+    description:
+      "Advanced data analysis techniques using Python, pandas, and data visualization tools.",
   },
   {
     title: "Industrial Visit: Srishti Innovations, Technopark, Trivandrum",
@@ -193,9 +242,158 @@ const certificationsData = [
     brand: "company",
     date: "2024",
     credential: "Industry Training",
-    description: "Hands-on exposure to real-world IT operations, software development lifecycle, and industry best practices.",
+    description:
+      "Hands-on exposure to real-world IT operations, software development lifecycle, and industry best practices.",
   },
 ]
+
+const metricsData = [
+  { to: 3, suffix: "", label: "Projects completed", Icon: Rocket, accent: "jade" },
+  { to: 12, suffix: "+", label: "Technologies", Icon: Code2, accent: "gold" },
+  { to: 3, suffix: "", label: "Certifications", Icon: BadgeCheck, accent: "ice" },
+  { text: "M.Sc.", label: "Data Analytics", Icon: GraduationCap, accent: "jade" },
+]
+
+/* Education + experience merged into one newest-first timeline */
+const timelineData = [
+  {
+    kind: "education",
+    title: educationData[0].degree,
+    org: educationData[0].school,
+    period: educationData[0].period,
+    description: educationData[0].description,
+    status: educationData[0].status,
+    Icon: GraduationCap,
+  },
+  {
+    kind: "experience",
+    title: experienceData[2].title,
+    org: experienceData[2].company,
+    period: experienceData[2].period,
+    description: experienceData[2].description,
+    Icon: experienceData[2].Icon,
+  },
+  {
+    kind: "education",
+    title: educationData[1].degree,
+    org: educationData[1].school,
+    period: educationData[1].period,
+    description: educationData[1].description,
+    status: educationData[1].status,
+    Icon: GraduationCap,
+  },
+  {
+    kind: "experience",
+    title: experienceData[0].title,
+    org: experienceData[0].company,
+    period: experienceData[0].period,
+    description: experienceData[0].description,
+    Icon: experienceData[0].Icon,
+  },
+  {
+    kind: "experience",
+    title: experienceData[1].title,
+    org: experienceData[1].company,
+    period: experienceData[1].period,
+    description: experienceData[1].description,
+    Icon: experienceData[1].Icon,
+  },
+]
+
+const navItems = [
+  { id: "work", label: "Projects", Icon: Rocket },
+  { id: "skills", label: "Skills", Icon: Zap },
+  { id: "journey", label: "Journey", Icon: Briefcase },
+  { id: "credentials", label: "Credentials", Icon: Award },
+  { id: "contact", label: "Contact", Icon: Mail },
+]
+
+/* ------------------------------------------------------------------ */
+/*  SHARED CONSTANTS & HELPERS                                         */
+/* ------------------------------------------------------------------ */
+
+const ease = [0.22, 1, 0.36, 1]
+
+const ACCENT = {
+  jade: {
+    text: "text-mint",
+    chip: "bg-jade/10 text-mint ring-jade/30",
+    icon: "bg-jade/10 text-mint ring-jade/25",
+    bar: "bg-mint",
+  },
+  gold: {
+    text: "text-gold",
+    chip: "bg-gold/10 text-gold ring-gold/30",
+    icon: "bg-gold/10 text-gold ring-gold/25",
+    bar: "bg-gold",
+  },
+  ice: {
+    text: "text-ice",
+    chip: "bg-ice/10 text-ice ring-ice/30",
+    icon: "bg-ice/10 text-ice ring-ice/25",
+    bar: "bg-ice",
+  },
+}
+
+const staggerContainer = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.09 } },
+}
+
+const staggerItem = {
+  hidden: { opacity: 0, y: 28, scale: 0.985 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.7, ease } },
+}
+
+const modalStagger = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.07, delayChildren: 0.18 } },
+}
+
+const modalItem = {
+  hidden: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease } },
+}
+
+const inViewOnce = { once: true, amount: 0.2 }
+
+const press = {
+  whileHover: { y: -2 },
+  whileTap: { scale: 0.96, y: 0 },
+  transition: { type: "spring", stiffness: 420, damping: 24 },
+}
+
+function cn(...classes) {
+  return classes.filter(Boolean).join(" ")
+}
+
+function proficiency(level) {
+  if (level >= 88) return { label: "Advanced", pips: 3 }
+  if (level >= 84) return { label: "Proficient", pips: 2 }
+  return { label: "Working", pips: 1 }
+}
+
+async function copyToClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    try {
+      const ta = document.createElement("textarea")
+      ta.value = text
+      ta.setAttribute("readonly", "")
+      ta.style.position = "fixed"
+      ta.style.opacity = "0"
+      document.body.appendChild(ta)
+      ta.select()
+      const ok = document.execCommand("copy")
+      document.body.removeChild(ta)
+      return ok
+    } catch {
+      return false
+    }
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /*  BRAND / SOCIAL ICONS                                               */
@@ -203,7 +401,7 @@ const certificationsData = [
 
 function GoogleIcon({ className = "h-7 w-7" }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 24 24" className={className} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
       <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
       <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
@@ -214,7 +412,7 @@ function GoogleIcon({ className = "h-7 w-7" }) {
 
 function IBMIcon({ className = "h-7 w-7" }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 24 24" className={className} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="1" y="1" width="7" height="7" rx="0.5" fill="#0F62FE" />
       <rect x="1" y="11" width="7" height="7" rx="0.5" fill="#0F62FE" />
       <rect x="16" y="1" width="7" height="7" rx="0.5" fill="#0F62FE" />
@@ -222,10 +420,6 @@ function IBMIcon({ className = "h-7 w-7" }) {
       <rect x="10.5" y="3" width="3" height="18" rx="1" fill="#0F62FE" />
     </svg>
   )
-}
-
-function CompanyIcon({ className = "h-7 w-7" }) {
-  return <Building2 className={className} />
 }
 
 function GithubIcon(props) {
@@ -244,237 +438,400 @@ function LinkedinIcon(props) {
   )
 }
 
-/* ------------------------------------------------------------------ */
-/*  HELPERS                                                            */
-/* ------------------------------------------------------------------ */
-
-function cn(...classes) {
-  return classes.filter(Boolean).join(" ")
-}
-
-function useTypewriter(words, speed = 55, pause = 1600) {
-  const shouldReduceMotion = useReducedMotion()
-  const [index, setIndex] = useState(0)
-  const [subIndex, setSubIndex] = useState(0)
-  const [deleting, setDeleting] = useState(false)
-
-  useEffect(() => {
-    if (shouldReduceMotion) return
-    const current = words[index]
-
-    if (!deleting && subIndex === current.length) {
-      const t = setTimeout(() => setDeleting(true), pause)
-      return () => clearTimeout(t)
-    }
-    if (deleting && subIndex === 0) {
-      setDeleting(false)
-      setIndex((i) => (i + 1) % words.length)
-      return
-    }
-    const t = setTimeout(
-      () => setSubIndex((s) => s + (deleting ? -1 : 1)),
-      deleting ? speed / 2 : speed,
-    )
-    return () => clearTimeout(t)
-  }, [subIndex, deleting, index, words, speed, pause, shouldReduceMotion])
-
-  if (shouldReduceMotion) return words[0]
-  return words[index].substring(0, subIndex)
+function BrandIcon({ brand, className }) {
+  if (brand === "google") return <GoogleIcon className={className} />
+  if (brand === "ibm") return <IBMIcon className={className} />
+  return <Building2 className={className} aria-hidden="true" />
 }
 
 /* ------------------------------------------------------------------ */
-/*  CUSTOM CURSOR                                                      */
+/*  SKILL ICONS                                                        */
+/*  Simplified inline marks drawn for this page (no external assets).  */
+/*  Anything without a mark falls back to a lucide icon or monogram.   */
 /* ------------------------------------------------------------------ */
 
-function CustomCursor() {
-  const dotRef = useRef(null)
-  const outlineRef = useRef(null)
-  const shouldReduceMotion = useReducedMotion()
+const MARK_FONT = "Inter, ui-sans-serif, system-ui, sans-serif"
 
-  useEffect(() => {
-    if (shouldReduceMotion || typeof window === 'undefined') return
-
-    const dot = dotRef.current
-    const outline = outlineRef.current
-    if (!dot || !outline) return
-
-    let cursorX = -100
-    let cursorY = -100
-    let outlineX = -100
-    let outlineY = -100
-
-    const updateCursor = (e) => {
-      cursorX = e.clientX
-      cursorY = e.clientY
-      
-      const target = e.target
-      const isHovering = target.matches('a, button, [role="button"], input, textarea, select, .cursor-glow') ||
-                         target.closest('a, button, [role="button"], input, textarea, select, .cursor-glow') !== null
-      
-      if (isHovering) {
-        dot.style.width = '24px'
-        dot.style.height = '24px'
-        dot.style.transform = `translate3d(${cursorX - 12}px, ${cursorY - 12}px, 0)`
-        dot.style.backgroundColor = 'rgba(6, 182, 212, 0.2)'
-        dot.style.border = '2px solid rgba(6, 182, 212, 0.9)'
-        dot.style.boxShadow = '0 0 30px rgba(6, 182, 212, 0.7), 0 0 60px rgba(6, 182, 212, 0.3)'
-        outline.style.width = '48px'
-        outline.style.height = '48px'
-      } else {
-        dot.style.width = '8px'
-        dot.style.height = '8px'
-        dot.style.transform = `translate3d(${cursorX - 4}px, ${cursorY - 4}px, 0)`
-        dot.style.backgroundColor = 'rgb(6, 182, 212)'
-        dot.style.border = 'none'
-        dot.style.boxShadow = '0 0 20px rgba(6, 182, 212, 0.8), 0 0 40px rgba(6, 182, 212, 0.4)'
-        outline.style.width = '32px'
-        outline.style.height = '32px'
-      }
-    }
-
-    const animateOutline = () => {
-      const dx = cursorX - outlineX
-      const dy = cursorY - outlineY
-      outlineX += dx * 0.15
-      outlineY += dy * 0.15
-      const halfSize = parseFloat(outline.style.width) / 2 || 16
-      outline.style.transform = `translate3d(${outlineX - halfSize}px, ${outlineY - halfSize}px, 0)`
-      requestAnimationFrame(animateOutline)
-    }
-
-    document.addEventListener('mousemove', updateCursor)
-    document.addEventListener('mouseenter', () => { dot.style.opacity = '1'; outline.style.opacity = '1' })
-    document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; outline.style.opacity = '0' })
-    
-    const animFrame = requestAnimationFrame(animateOutline)
-    return () => {
-      document.removeEventListener('mousemove', updateCursor)
-      document.removeEventListener('mouseenter', () => {})
-      document.removeEventListener('mouseleave', () => {})
-      cancelAnimationFrame(animFrame)
-    }
-  }, [shouldReduceMotion])
-
-  if (shouldReduceMotion) return null
-
+function ReactMark({ className }) {
   return (
-    <>
-      <style>{`
-        @media (min-width: 768px) {
-          html, body, a, button, [role="button"], input, textarea, select, .cursor-glow {
-            cursor: none !important;
-          }
-        }
-      `}</style>
-      <div ref={dotRef} className="pointer-events-none fixed top-0 left-0 z-[99999] hidden md:block rounded-full" style={{ width: '8px', height: '8px', backgroundColor: 'rgb(6, 182, 212)', boxShadow: '0 0 20px rgba(6, 182, 212, 0.8), 0 0 40px rgba(6, 182, 212, 0.4)', opacity: 0, transition: 'width 0.2s ease, height 0.2s ease, background-color 0.2s ease, border 0.2s ease, box-shadow 0.2s ease', willChange: 'transform, width, height' }} />
-      <div ref={outlineRef} className="pointer-events-none fixed top-0 left-0 z-[99998] hidden md:block rounded-full" style={{ width: '32px', height: '32px', border: '1.5px solid rgba(6, 182, 212, 0.4)', opacity: 0, transition: 'width 0.3s ease, height 0.3s ease', willChange: 'transform, width, height' }} />
-    </>
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="#61DAFB" strokeWidth="1.2" aria-hidden="true">
+      <ellipse cx="12" cy="12" rx="10" ry="4.1" />
+      <ellipse cx="12" cy="12" rx="10" ry="4.1" transform="rotate(60 12 12)" />
+      <ellipse cx="12" cy="12" rx="10" ry="4.1" transform="rotate(120 12 12)" />
+      <circle cx="12" cy="12" r="1.8" fill="#61DAFB" stroke="none" />
+    </svg>
   )
 }
 
-/* ------------------------------------------------------------------ */
-/*  ANIMATED BACKGROUND                                                */
-/* ------------------------------------------------------------------ */
-
-function AnimatedBackground() {
-  const shouldReduceMotion = useReducedMotion()
+function FlutterMark({ className }) {
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      <div className="absolute inset-0 opacity-[0.02]" style={{ backgroundImage: 'linear-gradient(to right, rgba(6, 182, 212, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(6, 182, 212, 0.1) 1px, transparent 1px)', backgroundSize: '80px 80px' }} />
-      {!shouldReduceMotion && (
-        <>
-          <motion.div animate={{ x: [0, 150, 0], y: [0, 80, 0], scale: [1, 1.3, 1], opacity: [0.08, 0.15, 0.08] }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} className="absolute -top-40 left-1/4 h-[600px] w-[600px] rounded-full bg-cyan-500 blur-3xl" />
-          <motion.div animate={{ x: [0, -120, 0], y: [0, -60, 0], scale: [1, 1.2, 1], opacity: [0.08, 0.12, 0.08] }} transition={{ duration: 25, repeat: Infinity, ease: "linear" }} className="absolute bottom-0 right-1/4 h-[500px] w-[500px] rounded-full bg-purple-500 blur-3xl" />
-        </>
-      )}
-    </div>
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path d="M14 2.5 4.5 12l3 3L20 2.5Z" fill="#54C5F8" />
+      <path d="M14 12.3 9.6 16.7l4.4 4.8h6l-4.9-4.8 4.9-4.4Z" fill="#0175C2" />
+      <path d="m9.6 16.7 2.4-2.4 2.4 2.4-2.4 2.4Z" fill="#29B6F6" />
+    </svg>
   )
 }
 
+function JavaScriptMark({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="3" fill="#F7DF1E" />
+      <text x="20.5" y="19" textAnchor="end" fontSize="9.5" fontWeight="800" fontFamily={MARK_FONT} fill="#111827">
+        JS
+      </text>
+    </svg>
+  )
+}
+
+function Html5Mark({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path d="M3.6 2.5h16.8l-1.5 17.1L12 21.5l-6.9-1.9Z" fill="#E34F26" />
+      <path d="M12 4.3v15.5l5.4-1.5 1.3-14Z" fill="#EF652A" />
+      <text x="12" y="15.4" textAnchor="middle" fontSize="10" fontWeight="800" fontFamily={MARK_FONT} fill="#fff">
+        5
+      </text>
+    </svg>
+  )
+}
+
+function Css3Mark({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path d="M3.6 2.5h16.8l-1.5 17.1L12 21.5l-6.9-1.9Z" fill="#1572B6" />
+      <path d="M12 4.3v15.5l5.4-1.5 1.3-14Z" fill="#33A9DC" />
+      <text x="12" y="15.4" textAnchor="middle" fontSize="10" fontWeight="800" fontFamily={MARK_FONT} fill="#fff">
+        3
+      </text>
+    </svg>
+  )
+}
+
+function TailwindMark({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        fill="#38BDF8"
+        d="M12 4.8c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624C13.665 10.618 15.026 12 18 12c3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C16.336 6.182 14.975 4.8 12 4.8zM6 12c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624C7.665 17.818 9.026 19.2 12 19.2c3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C10.336 13.382 8.975 12 6 12z"
+      />
+    </svg>
+  )
+}
+
+function PythonMark({ className }) {
+  const snake = "M11.9 2.2c-3.6 0-3.4 1.6-3.4 1.6v1.7H12V6H6.9S4.4 5.7 4.4 9.6s2.2 3.8 2.2 3.8h1.3v-1.8s-.1-2.2 2.1-2.2h3.6s2.1 0 2.1-2V4.2S16 2.2 11.9 2.2Z"
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path d={snake} fill="#4B8BBE" />
+      <circle cx="9.7" cy="4" r=".75" fill="#0d121c" />
+      <g transform="rotate(180 12 12)">
+        <path d={snake} fill="#FFD43B" />
+        <circle cx="9.7" cy="4" r=".75" fill="#0d121c" />
+      </g>
+    </svg>
+  )
+}
+
+function DjangoMark({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <rect x="3" y="2.5" width="18" height="19" rx="4.5" fill="#092E20" stroke="#44B78B" strokeOpacity="0.55" />
+      <text x="12" y="15.6" textAnchor="middle" fontSize="9.5" fontWeight="800" fontFamily={MARK_FONT} fill="#44B78B">
+        dj
+      </text>
+    </svg>
+  )
+}
+
+function PhpMark({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <ellipse cx="12" cy="12" rx="11" ry="6.6" fill="#777BB4" />
+      <text x="12" y="14.6" textAnchor="middle" fontSize="7.4" fontWeight="800" fontStyle="italic" fontFamily={MARK_FONT} fill="#fff">
+        php
+      </text>
+    </svg>
+  )
+}
+
+function NodeMark({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path d="M12 2.2 20.4 7v10L12 21.8 3.6 17V7Z" fill="#5FA04E" />
+      <text x="12" y="15.2" textAnchor="middle" fontSize="9.5" fontWeight="800" fontFamily={MARK_FONT} fill="#0d121c">
+        N
+      </text>
+    </svg>
+  )
+}
+
+function OllamaMark({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <g fill="none" stroke="#E7ECF3" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M7.5 9.2V4.8c0-1 .6-1.6 1.3-1.6s1.3.6 1.3 1.6V7" />
+        <path d="M16.5 9.2V4.8c0-1-.6-1.6-1.3-1.6s-1.3.6-1.3 1.6V7" />
+        <path d="M6 12.4c0-3 2.6-5.2 6-5.2s6 2.2 6 5.2v3.1c0 3-2.6 5.3-6 5.3s-6-2.3-6-5.3Z" />
+        <ellipse cx="12" cy="16.1" rx="2.1" ry="1.4" />
+      </g>
+      <circle cx="9.4" cy="12.1" r="1" fill="#E7ECF3" />
+      <circle cx="14.6" cy="12.1" r="1" fill="#E7ECF3" />
+    </svg>
+  )
+}
+
+function MonogramMark({ name, className }) {
+  const letters = name
+    .split(/[\s.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <text x="12" y="16" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily={MARK_FONT} fill="currentColor">
+        {letters}
+      </text>
+    </svg>
+  )
+}
+
+const SKILL_ICONS = {
+  Flutter: { Mark: FlutterMark },
+  React: { Mark: ReactMark },
+  JavaScript: { Mark: JavaScriptMark },
+  Dart: { Lucide: Target, color: "#2BB7F6" },
+  HTML5: { Mark: Html5Mark },
+  CSS3: { Mark: Css3Mark },
+  "Tailwind CSS": { Mark: TailwindMark },
+  Django: { Mark: DjangoMark },
+  Python: { Mark: PythonMark },
+  PHP: { Mark: PhpMark },
+  "Node.js": { Mark: NodeMark },
+  MySQL: { Lucide: Database, color: "#3AA7C7" },
+  "REST APIs": { Lucide: Webhook, color: "#34d399" },
+  Git: { Lucide: GitBranch, color: "#F05032" },
+  "Ollama AI": { Mark: OllamaMark },
+  "LLM Integration": { Lucide: Brain, color: "#38bdf8" },
+  "Chatbot Development": { Lucide: Bot, color: "#34d399" },
+  "AI-powered Solutions": { Lucide: Sparkles, color: "#f59e0b" },
+}
+
+function SkillIcon({ name }) {
+  const entry = SKILL_ICONS[name]
+  if (!entry) return <MonogramMark name={name} className="h-6 w-6 text-mist" />
+  if (entry.Mark) return <entry.Mark className="h-6 w-6" />
+  const Lucide = entry.Lucide
+  return <Lucide className="h-5 w-5" style={{ color: entry.color }} strokeWidth={1.9} aria-hidden="true" />
+}
+
 /* ------------------------------------------------------------------ */
-/*  SCROLL REVEAL                                                      */
+/*  PRIMITIVES                                                         */
 /* ------------------------------------------------------------------ */
 
-function ScrollReveal({ children, direction = "up", delay = 0, className = "" }) {
-  const controls = useAnimation()
-  const ref = useRef(null)
-  const inView = useInView(ref, { once: true, amount: 0.3 })
-  useEffect(() => { if (inView) controls.start("visible") }, [controls, inView])
+/* Card with a cursor-following glow. Writes CSS variables directly,
+   so moving the pointer never triggers a React re-render. */
+function SpotlightCard({ as: Tag = "div", className, children, ...rest }) {
+  const onPointerMove = useCallback((e) => {
+    const el = e.currentTarget
+    const rect = el.getBoundingClientRect()
+    el.style.setProperty("--mx", `${e.clientX - rect.left}px`)
+    el.style.setProperty("--my", `${e.clientY - rect.top}px`)
+  }, [])
+
   return (
-    <motion.div ref={ref} initial="hidden" animate={controls} variants={{ hidden: { opacity: 0, filter: "blur(10px)", y: direction === "up" ? 60 : 0, x: direction === "left" ? 60 : direction === "right" ? -60 : 0 }, visible: { opacity: 1, x: 0, y: 0, filter: "blur(0px)", transition: { duration: 0.8, delay, ease: [0.25, 0.1, 0.25, 1] } } }} className={className}>
+    <Tag onPointerMove={onPointerMove} className={cn("spot glass rounded-3xl", className)} {...rest}>
+      {children}
+    </Tag>
+  )
+}
+
+function Reveal({ children, className, delay = 0, y = 24 }) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={inViewOnce}
+      transition={{ duration: 0.7, delay, ease }}
+    >
       {children}
     </motion.div>
   )
 }
 
-function SectionHeading({ overline, children }) {
+/* Section title: scroll-linked drift + fade on the wrapper, masked line
+   reveal on the heading. Opacity never drops far enough to hurt legibility. */
+function SectionHeader({ title, description, className }) {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
+  const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [26, -26])
+  const opacity = useTransform(scrollYProgress, [0, 0.16, 0.78, 1], reduce ? [1, 1, 1, 1] : [0.35, 1, 1, 0.55])
+
   return (
-    <div className="mb-16 text-center">
-      <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="mb-6 flex items-center justify-center gap-4">
-        <motion.span className="h-px bg-gradient-to-r from-transparent via-cyan-400 to-transparent" initial={{ width: 0 }} whileInView={{ width: "5rem" }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.2 }} />
-        <motion.span className="font-mono text-xs font-semibold uppercase tracking-[0.3em] text-cyan-400" whileHover={{ scale: 1.05 }}>{overline}</motion.span>
-        <motion.span className="h-px bg-gradient-to-r from-transparent via-cyan-400 to-transparent" initial={{ width: 0 }} whileInView={{ width: "5rem" }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.2 }} />
-      </motion.div>
-      <h2 className="font-display text-4xl font-bold tracking-tight text-white md:text-5xl lg:text-6xl">{children}</h2>
+    <motion.div ref={ref} style={{ y, opacity }} className={cn("max-w-2xl", className)}>
+      <h2 className="font-display text-3xl font-semibold tracking-tight text-ink text-balance sm:text-4xl lg:text-5xl">
+        <span className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
+          <motion.span
+            className="block"
+            initial={{ y: "110%" }}
+            whileInView={{ y: 0 }}
+            viewport={inViewOnce}
+            transition={{ duration: 0.85, ease }}
+          >
+            {title}
+          </motion.span>
+        </span>
+      </h2>
+      <motion.p
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={inViewOnce}
+        transition={{ duration: 0.7, delay: 0.15, ease }}
+        className="mt-4 text-base text-mist text-pretty sm:text-lg"
+      >
+        {description}
+      </motion.p>
+    </motion.div>
+  )
+}
+
+/* Soft colour wash that drifts at its own speed behind a section.
+   The ref sits on a static wrapper so the transform never feeds back
+   into the scroll measurement. Parent section must be `relative isolate`. */
+function ParallaxGlow({ className, color, from = -80, to = 80 }) {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
+  const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [from, to])
+
+  return (
+    <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <motion.div
+        style={{ y, background: `radial-gradient(closest-side, ${color}, transparent)` }}
+        className={cn("absolute rounded-full", className)}
+      />
     </div>
   )
 }
 
+function TechBadge({ children }) {
+  return (
+    <span className="rounded-md bg-white/5 px-2.5 py-1 font-mono text-xs text-mist ring-1 ring-white/10">
+      {children}
+    </span>
+  )
+}
+
+function Counter({ to, suffix = "" }) {
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true, amount: 0.6 })
+  const reduce = useReducedMotion()
+  const value = useMotionValue(reduce ? to : 0)
+  const text = useTransform(value, (v) => `${Math.round(v)}${suffix}`)
+
+  useEffect(() => {
+    if (!inView || reduce) return
+    const controls = animate(value, to, { duration: 1.6, ease })
+    return () => controls.stop()
+  }, [inView, reduce, value, to])
+
+  return <motion.span ref={ref}>{text}</motion.span>
+}
+
 /* ------------------------------------------------------------------ */
-/*  TILT CARD                                                          */
+/*  NAVIGATION + SCROLL PROGRESS                                       */
 /* ------------------------------------------------------------------ */
 
-function TiltCard({ children, className, intensity = 10 }) {
-  const ref = useRef(null)
-  const shouldReduceMotion = useReducedMotion()
-  const rotateX = useSpring(0, { stiffness: 300, damping: 30 })
-  const rotateY = useSpring(0, { stiffness: 300, damping: 30 })
-  const handleMove = (e) => {
-    if (shouldReduceMotion) return
-    const el = ref.current; if (!el) return
-    const rect = el.getBoundingClientRect()
-    rotateY.set((((e.clientX - rect.left) / rect.width) - 0.5) * intensity)
-    rotateX.set((0.5 - ((e.clientY - rect.top) / rect.height)) * intensity)
-  }
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.2 })
   return (
-    <div className="perspective-1000">
-      <motion.div ref={ref} onMouseMove={handleMove} onMouseLeave={() => { rotateX.set(0); rotateY.set(0) }} style={{ rotateX, rotateY }} whileHover={{ scale: 1.02 }} transition={{ type: "spring", stiffness: 400, damping: 30 }} className={cn("preserve-3d", className)}>{children}</motion.div>
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX }}
+      className="fixed inset-x-0 top-0 z-50 h-[3px] origin-left bg-gradient-to-r from-jade via-mint to-gold"
+    />
+  )
+}
+
+function Navigation() {
+  const [active, setActive] = useState("home")
+  const reduce = useReducedMotion()
+
+  useEffect(() => {
+    const ids = ["home", ...navItems.map((n) => n.id)]
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id)
+        })
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    )
+    ids.forEach((id) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
+    return () => observer.disconnect()
+  }, [])
+
+  const scrollTo = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })
+  }
+
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-3">
+      <motion.nav
+        aria-label="Primary"
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.7, delay: 0.2, ease }}
+        className="glass-strong pointer-events-auto flex items-center gap-1 rounded-full p-1.5"
+      >
+        <motion.button
+          type="button"
+          onClick={() => scrollTo("home")}
+          aria-label="Back to top"
+          {...press}
+          className="mr-1 flex h-10 w-10 items-center justify-center rounded-full bg-mint font-display text-sm font-bold text-obsidian"
+        >
+          AA
+        </motion.button>
+
+        {navItems.map(({ id, label, Icon }) => {
+          const isActive = active === id
+          return (
+            <motion.button
+              key={id}
+              type="button"
+              onClick={() => scrollTo(id)}
+              aria-label={label}
+              aria-current={isActive ? "location" : undefined}
+              whileTap={{ scale: 0.94 }}
+              transition={{ type: "spring", stiffness: 420, damping: 24 }}
+              className={cn(
+                "relative flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition-colors sm:px-4",
+                isActive ? "text-ink" : "text-mist hover:text-ink",
+              )}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 rounded-full bg-white/10 ring-1 ring-white/10"
+                  transition={{ type: "spring", stiffness: 480, damping: 36 }}
+                />
+              )}
+              <Icon className={cn("relative z-10 h-4 w-4", isActive && "text-mint")} aria-hidden="true" />
+              <span className="relative z-10 hidden md:inline">{label}</span>
+            </motion.button>
+          )
+        })}
+      </motion.nav>
     </div>
-  )
-}
-
-/* ------------------------------------------------------------------ */
-/*  MAGNETIC BUTTON                                                    */
-/* ------------------------------------------------------------------ */
-
-function MagneticButton({ children, className, onClick, href, target, rel, type, disabled }) {
-  const ref = useRef(null)
-  const shouldReduceMotion = useReducedMotion()
-  const x = useSpring(0, { stiffness: 400, damping: 30 })
-  const y = useSpring(0, { stiffness: 400, damping: 30 })
-  const handleMouseMove = (e) => {
-    if (shouldReduceMotion || !ref.current) return
-    const rect = ref.current.getBoundingClientRect()
-    x.set((e.clientX - (rect.left + rect.width / 2)) * 0.3)
-    y.set((e.clientY - (rect.top + rect.height / 2)) * 0.3)
-  }
-  const Component = href ? motion.a : motion.button
-  return (
-    <Component ref={ref} href={href} target={target} rel={rel} onClick={onClick} type={type} disabled={disabled} onMouseMove={handleMouseMove} onMouseLeave={() => { x.set(0); y.set(0) }} style={{ x, y }} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className={className}>{children}</Component>
-  )
-}
-
-/* ------------------------------------------------------------------ */
-/*  HIRE ME BUTTON                                                     */
-/* ------------------------------------------------------------------ */
-
-function HireMeButton() {
-  return (
-    <motion.a href={profile.links.linkedin} target="_blank" rel="noreferrer" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1, duration: 0.5 }} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="fixed right-6 top-6 z-50 flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/25 transition-all hover:shadow-cyan-500/50">
-      <motion.span animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 2, repeat: Infinity }} className="h-2 w-2 rounded-full bg-white" />
-      Hire Me
-      <ExternalLink className="h-4 w-4" />
-    </motion.a>
   )
 }
 
@@ -482,401 +839,1154 @@ function HireMeButton() {
 /*  HERO                                                               */
 /* ------------------------------------------------------------------ */
 
-function Hero() {
-  const [copied, setCopied] = useState(false)
-  const shouldReduceMotion = useReducedMotion()
-  const typedRole = useTypewriter(profile.roles)
-  const copyEmail = useCallback(() => { navigator.clipboard.writeText(profile.email); setCopied(true); setTimeout(() => setCopied(false), 2000) }, [])
+function useRoleCycle(roles, paused) {
+  const [index, setIndex] = useState(0)
+  useEffect(() => {
+    if (paused) return
+    const timer = setInterval(() => setIndex((i) => (i + 1) % roles.length), 2800)
+    return () => clearInterval(timer)
+  }, [roles.length, paused])
+  return roles[index]
+}
+
+function Hero({ onCopy, copied }) {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const [imgOk, setImgOk] = useState(true)
+  const role = useRoleCycle(profile.roles, reduce)
+
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] })
+  const photoY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 70])
+  const photoScale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 0.94])
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -46])
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.75], [1, reduce ? 1 : 0.3])
+  const backdropY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 110])
+
+  const onPointerMove = (e) => {
+    const el = ref.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    el.style.setProperty("--hx", `${e.clientX - rect.left}px`)
+    el.style.setProperty("--hy", `${e.clientY - rect.top}px`)
+  }
+
+  const words = profile.name.split(" ")
+  const nameLines = [words.slice(0, 2).join(" "), words.slice(2).join(" ")]
 
   return (
-    <section id="hero" className="relative flex min-h-screen flex-col items-center justify-center text-center pt-28 pb-32">
-      <motion.div variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1, delayChildren: 0.3 } } }} initial="hidden" animate="visible" className="w-full">
-        <motion.div variants={{ hidden: { opacity: 0, y: 40, filter: "blur(10px)" }, visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease: [0.25, 0.1, 0.25, 1] } } }} className="relative mx-auto mb-12 mt-8 inline-block">
-          {!shouldReduceMotion && (
-            <>
-              <motion.div animate={{ rotate: 360 }} transition={{ duration: 10, repeat: Infinity, ease: "linear" }} className="absolute -inset-6 rounded-full border border-dashed border-cyan-400/20" />
-              <motion.div animate={{ rotate: -360 }} transition={{ duration: 15, repeat: Infinity, ease: "linear" }} className="absolute -inset-10 rounded-full border border-dashed border-purple-400/15" />
-            </>
-          )}
-          <motion.div animate={{ boxShadow: ["0 0 30px rgba(6, 182, 212, 0.3), 0 0 60px rgba(6, 182, 212, 0.1)", "0 0 50px rgba(168, 85, 247, 0.3), 0 0 80px rgba(168, 85, 247, 0.1)", "0 0 30px rgba(6, 182, 212, 0.3), 0 0 60px rgba(6, 182, 212, 0.1)"] }} transition={{ duration: 3, repeat: Infinity }} className="absolute -inset-3 rounded-full" />
-          <div className="relative h-48 w-48 overflow-hidden rounded-full bg-gradient-to-br from-cyan-400 via-purple-500 to-pink-500 p-[4px] md:h-56 md:w-56">
-            <div className="h-full w-full overflow-hidden rounded-full bg-slate-900">
-              <img src={profile.avatar} alt={profile.name} className="h-full w-full object-cover" />
-            </div>
+    <section
+      id="home"
+      ref={ref}
+      onPointerMove={onPointerMove}
+      className="relative flex min-h-[100svh] items-center overflow-hidden pb-16 pt-28"
+    >
+      {/* Backdrop: mesh + grid drift slower than content; pointer spotlight stays pinned */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <motion.div style={{ y: backdropY }} className="absolute -inset-y-16 inset-x-0">
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(60rem 40rem at 8% 0%, rgb(16 185 129 / 16%), transparent 60%), radial-gradient(50rem 36rem at 100% 100%, rgb(245 158 11 / 10%), transparent 60%)",
+            }}
+          />
+          <div className="bg-grid absolute inset-0" />
+        </motion.div>
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(520px circle at var(--hx, 72%) var(--hy, 28%), rgb(52 211 153 / 11%), transparent 60%)",
+          }}
+        />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-obsidian to-transparent" />
+      </div>
+
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+        {/* Copy */}
+        <motion.div style={{ y: copyY, opacity: copyOpacity }}>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1, ease }}
+            className="inline-flex items-center gap-2.5 rounded-full bg-jade/10 py-1.5 pl-3 pr-4 text-sm text-mint ring-1 ring-jade/30"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-mint" />
+            </span>
+            {profile.availability}
+          </motion.div>
+
+          <h1 className="mt-7 font-display text-[clamp(3rem,9vw,6.25rem)] font-bold leading-[0.95] tracking-tight text-ink">
+            {nameLines.map((line, i) => (
+              <span key={line} className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
+                <motion.span
+                  className={cn("block", i === 1 && "text-mist")}
+                  initial={{ y: "108%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.9, delay: 0.2 + i * 0.12, ease }}
+                >
+                  {line}
+                </motion.span>
+              </span>
+            ))}
+          </h1>
+
+          <div className="mt-6 h-9 overflow-hidden font-display text-xl text-mist sm:text-2xl" aria-live="off">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.p
+                key={role}
+                initial={{ y: 28, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -28, opacity: 0 }}
+                transition={{ duration: 0.38, ease }}
+                className="text-mint"
+              >
+                {role}
+              </motion.p>
+            </AnimatePresence>
           </div>
-          <motion.div className="absolute -bottom-2 left-1/2 -translate-x-1/2" whileHover={{ scale: 1.1 }}>
-            <div className="flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 shadow-2xl ring-1 ring-cyan-400/30">
-              <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" /></span>
-              <span className="text-sm font-medium text-emerald-400">Available</span>
+
+          <motion.p
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.7, ease }}
+            className="mt-5 max-w-xl text-base leading-relaxed text-mist text-pretty sm:text-lg"
+          >
+            {profile.bio}
+          </motion.p>
+
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.85, ease }}
+            className="mt-9 flex flex-wrap items-center gap-3"
+          >
+            <motion.button
+              type="button"
+              onClick={onCopy}
+              {...press}
+              className="inline-flex items-center gap-2.5 rounded-full bg-mint px-6 py-3.5 text-sm font-semibold text-obsidian shadow-[0_10px_30px_-10px_rgb(52_211_153/70%)]"
+            >
+              {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+              {copied ? "Email copied" : "Copy email"}
+            </motion.button>
+
+            <motion.a
+              href={profile.links.linkedin}
+              target="_blank"
+              rel="noreferrer noopener"
+              {...press}
+              className="glass inline-flex items-center gap-2.5 rounded-full px-5 py-3.5 text-sm font-medium text-ink hover:bg-white/[0.07]"
+            >
+              <LinkedinIcon className="h-4 w-4" />
+              LinkedIn
+            </motion.a>
+
+            <motion.a
+              href={profile.links.github}
+              target="_blank"
+              rel="noreferrer noopener"
+              {...press}
+              className="glass inline-flex items-center gap-2.5 rounded-full px-5 py-3.5 text-sm font-medium text-ink hover:bg-white/[0.07]"
+            >
+              <GithubIcon className="h-4 w-4" />
+              GitHub
+            </motion.a>
+          </motion.div>
+        </motion.div>
+
+        {/* Portrait */}
+        <motion.div style={{ y: photoY, scale: photoScale }} className="relative mx-auto w-full max-w-sm lg:max-w-none">
+          <motion.div
+            initial={reduce ? false : { clipPath: "inset(0 0 100% 0 round 28px)" }}
+            animate={{ clipPath: "inset(0 0 0% 0 round 28px)" }}
+            transition={{ duration: 1.1, delay: 0.3, ease }}
+            className="glass relative aspect-[4/5] overflow-hidden rounded-[28px]"
+          >
+            {imgOk ? (
+              <img
+                src={`${import.meta.env.BASE_URL}${profile.avatar}`}
+                alt={`Portrait of ${profile.name}`}
+                className="h-full w-full object-cover"
+                decoding="async"
+                onError={() => setImgOk(false)}
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-jade/20 via-midnight to-gold/10">
+                <span className="font-display text-7xl font-bold text-ink/80">AA</span>
+              </div>
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/10 to-transparent" />
+
+            <div className="absolute inset-x-4 bottom-4 flex flex-col gap-2">
+              <div className="glass-strong inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-2 text-sm text-ink">
+                <MapPin className="h-4 w-4 text-mint" aria-hidden="true" />
+                {profile.location}
+              </div>
+              <div className="glass-strong inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-2 text-sm text-ink">
+                <GraduationCap className="h-4 w-4 text-gold" aria-hidden="true" />
+                {educationData[0].degree}
+              </div>
             </div>
           </motion.div>
         </motion.div>
-        <motion.div variants={{ hidden: { opacity: 0, y: 40, filter: "blur(10px)" }, visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8 } } }} className="mb-8 flex flex-wrap items-center justify-center gap-3">
-          <motion.span whileHover={{ scale: 1.05, y: -2 }} className="inline-flex items-center gap-2 rounded-full bg-cyan-400/10 px-5 py-2.5 text-sm font-medium text-cyan-400 ring-1 ring-cyan-400/30"><MapPin className="h-4 w-4" />{profile.location}</motion.span>
-          <motion.span whileHover={{ scale: 1.05, y: -2 }} className="inline-flex items-center gap-2 rounded-full bg-purple-400/10 px-5 py-2.5 text-sm font-medium text-purple-400 ring-1 ring-purple-400/30"><Briefcase className="h-4 w-4" />{profile.availability}</motion.span>
-        </motion.div>
-        <motion.h1 variants={{ hidden: { opacity: 0, y: 40, filter: "blur(10px)" }, visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8 } } }} className="mb-6 font-display text-5xl font-bold tracking-tight md:text-7xl lg:text-8xl">
-          <motion.span className="bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-[length:200%_auto] bg-clip-text text-transparent" animate={{ backgroundPosition: ["0% center", "200% center"] }} transition={{ duration: 8, repeat: Infinity, ease: "linear" }}>{profile.name}</motion.span>
-        </motion.h1>
-        <motion.div variants={{ hidden: { opacity: 0, y: 40, filter: "blur(10px)" }, visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8 } } }} className="mb-8">
-          <div className="inline-flex items-center gap-3 rounded-2xl bg-white/[0.03] px-6 py-3 ring-1 ring-white/10">
-            <Code2 className="h-5 w-5 text-cyan-400" />
-            <p className="font-mono text-lg font-medium text-purple-400 md:text-xl"><span className="text-cyan-400">{'<'}</span>{typedRole}<span className="text-cyan-400">{' />'}</span><span className="ml-1 animate-pulse text-cyan-400">|</span></p>
-          </div>
-        </motion.div>
-        <motion.p variants={{ hidden: { opacity: 0, y: 40 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8 } } }} className="mx-auto mb-12 max-w-2xl text-lg leading-relaxed text-slate-400">{profile.bio}</motion.p>
-        <motion.div variants={{ hidden: { opacity: 0, y: 40 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8 } } }} className="flex flex-wrap items-center justify-center gap-4">
-          <MagneticButton onClick={copyEmail} className="group relative inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 px-8 py-4 font-semibold text-white shadow-lg shadow-cyan-500/25 transition-all hover:shadow-cyan-500/50">
-            <motion.div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 opacity-0 transition-opacity group-hover:opacity-100" initial={false} />
-            <span className="relative z-10 flex items-center gap-2">{copied ? <Check className="h-5 w-5" /> : <Copy className="h-5 w-5" />}{copied ? "Email Copied!" : "Copy Email"}</span>
-          </MagneticButton>
-          <MagneticButton href={profile.links.linkedin} target="_blank" rel="noreferrer" className="group relative inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-white/5 px-8 py-4 font-semibold text-white ring-1 ring-white/10 transition-all hover:bg-white/10 hover:ring-cyan-400/50">
-            <LinkedinIcon className="h-5 w-5 transition-colors group-hover:text-cyan-400" />LinkedIn<ExternalLink className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </MagneticButton>
-          <MagneticButton href={profile.links.github} target="_blank" rel="noreferrer" className="group relative inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-white/5 px-8 py-4 font-semibold text-white ring-1 ring-white/10 transition-all hover:bg-white/10 hover:ring-purple-400/50">
-            <GithubIcon className="h-5 w-5 transition-colors group-hover:text-purple-400" />GitHub<ExternalLink className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </MagneticButton>
-        </motion.div>
-      </motion.div>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }} className="absolute bottom-16 left-1/2 -translate-x-1/2">
-        <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }} className="flex flex-col items-center gap-3">
-          <span className="text-xs font-medium uppercase tracking-widest text-slate-500">Explore</span>
-          <motion.div animate={{ boxShadow: ["0 0 20px rgba(6, 182, 212, 0.3)", "0 0 40px rgba(6, 182, 212, 0.6)", "0 0 20px rgba(6, 182, 212, 0.3)"] }} transition={{ duration: 2, repeat: Infinity }} className="rounded-full p-2"><ArrowDown className="h-5 w-5 text-cyan-400" /></motion.div>
-        </motion.div>
-      </motion.div>
+      </div>
     </section>
   )
 }
 
 /* ------------------------------------------------------------------ */
-/*  STATS / SKILLS / EXPERIENCE / EDUCATION / PROJECTS                 */
+/*  METRICS                                                            */
 /* ------------------------------------------------------------------ */
 
-function StatItem({ stat }) {
-  const [count, setCount] = useState(0)
-  const ref = useRef(null)
-  const inView = useInView(ref, { once: true })
-  const shouldReduceMotion = useReducedMotion()
-  useEffect(() => {
-    if (!inView) return
-    if (shouldReduceMotion) { setCount(stat.value); return }
-    let startTime = null; const duration = 1500; let frame
-    const animate = (t) => { if (!startTime) startTime = t; const progress = Math.min((t - startTime) / duration, 1); setCount(Math.floor((1 - Math.pow(1 - progress, 4)) * stat.value)); if (progress < 1) frame = requestAnimationFrame(animate) }
-    frame = requestAnimationFrame(animate); return () => cancelAnimationFrame(frame)
-  }, [inView, stat.value, shouldReduceMotion])
+function Metrics() {
   return (
-    <motion.div ref={ref} whileHover={{ y: -6, scale: 1.02 }} className="cursor-glow group relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 p-8 ring-1 ring-white/10 transition-all hover:ring-cyan-400/50">
-      <motion.div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-purple-500/10 opacity-0 transition-opacity group-hover:opacity-100" animate={{ backgroundPosition: ["0% 0%", "100% 100%"] }} transition={{ duration: 3, repeat: Infinity, repeatType: "reverse" }} />
-      <div className="relative">
-        <motion.div animate={{ rotate: [0, 15, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}><stat.icon className="mx-auto mb-4 h-8 w-8 text-cyan-400" /></motion.div>
-        <div className="font-display text-4xl font-bold text-white md:text-5xl"><motion.span key={count} initial={{ scale: 1.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.3 }}>{count}</motion.span>{stat.suffix}</div>
-        <div className="mt-2 text-sm font-medium text-slate-400">{stat.label}</div>
-      </div>
+    <motion.div
+      variants={staggerContainer}
+      initial="hidden"
+      whileInView="show"
+      viewport={inViewOnce}
+      className="grid grid-cols-2 gap-3 lg:grid-cols-[1.2fr_1fr_1fr_1.2fr]"
+    >
+      {metricsData.map(({ to, suffix, text, label, Icon, accent }) => (
+        <SpotlightCard
+          key={label}
+          as={motion.div}
+          variants={staggerItem}
+          whileHover={{ y: -3 }}
+          transition={{ type: "spring", stiffness: 300, damping: 24 }}
+          className="p-6"
+        >
+          <span className={cn("flex h-10 w-10 items-center justify-center rounded-xl ring-1", ACCENT[accent].icon)}>
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <p className="mt-6 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+            {text ?? <Counter to={to} suffix={suffix} />}
+          </p>
+          <p className="mt-1 text-sm text-mist">{label}</p>
+        </SpotlightCard>
+      ))}
     </motion.div>
   )
 }
 
-function StatsCounter() {
-  const stats = [{ label: "Projects Completed", value: 2, suffix: "", icon: Rocket }, { label: "Technologies", value: 12, suffix: "+", icon: Layers }, { label: "Certifications", value: 3, suffix: "", icon: Award }]
-  return <ScrollReveal><div className="mx-auto max-w-4xl"><div className="grid grid-cols-1 gap-6 sm:grid-cols-3">{stats.map((stat) => <StatItem key={stat.label} stat={stat} />)}</div></div></ScrollReveal>
-}
+/* ------------------------------------------------------------------ */
+/*  PROJECTS                                                           */
+/* ------------------------------------------------------------------ */
 
-function Skills() {
+function RCSSPreview() {
+  const rows = [
+    { label: "Grievance submitted", state: "done" },
+    { label: "Under review", state: "active" },
+    { label: "Resolved", state: "todo" },
+  ]
   return (
-    <section id="capabilities" className="relative">
-      <ScrollReveal><SectionHeading overline="Technical Expertise">Core <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">Technologies</span></SectionHeading></ScrollReveal>
-      <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-3">
-        {skillsData.map((group, idx) => (
-          <ScrollReveal key={group.category} delay={idx * 0.15} direction={idx % 2 === 0 ? "left" : "right"}>
-            <TiltCard intensity={8} className="cursor-glow group h-full">
-              <div className="relative h-full overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 p-8 ring-1 ring-white/10 transition-all hover:ring-cyan-400/50">
-                <motion.div className={`absolute inset-0 bg-gradient-to-br ${group.gradient} opacity-0 transition-opacity group-hover:opacity-5`} />
-                <div className="relative">
-                  <div className="mb-8 flex items-center gap-4">
-                    <motion.span whileHover={{ rotate: 360, scale: 1.1 }} transition={{ duration: 0.6 }} className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${group.gradient} ring-1 ring-white/20 shadow-lg`}><group.Icon className="h-7 w-7 text-white" /></motion.span>
-                    <h3 className="font-display text-lg font-bold text-white">{group.category}</h3>
-                  </div>
-                  <div className="space-y-4">
-                    {group.skills.map((skill, skillIdx) => {
-                      const randomPercent = 80 + Math.floor(Math.random() * 18)
-                      return (
-                        <motion.div key={skill} initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: skillIdx * 0.1 }} whileHover={{ x: 5 }} className="space-y-1.5">
-                          <div className="flex items-center justify-between"><span className="text-sm font-medium text-slate-300">{skill}</span><span className="text-xs text-cyan-400">{randomPercent}%</span></div>
-                          <div className="h-1.5 overflow-hidden rounded-full bg-white/5"><motion.div initial={{ width: 0 }} whileInView={{ width: `${randomPercent}%` }} viewport={{ once: true }} transition={{ duration: 1, delay: skillIdx * 0.1 }} className={`h-full rounded-full bg-gradient-to-r ${group.gradient}`} /></div>
-                        </motion.div>
-                      )
-                    })}
-                  </div>
-                </div>
-              </div>
-            </TiltCard>
-          </ScrollReveal>
+    <div className="relative h-full w-full overflow-hidden bg-gradient-to-br from-jade/15 via-midnight to-obsidian">
+      <div aria-hidden="true" className="bg-grid absolute inset-0 opacity-60" />
+      <div className="relative mx-auto flex h-full max-w-sm flex-col justify-center gap-3 p-6">
+        <div className="flex flex-wrap gap-2">
+          {["Student", "Faculty", "Admin"].map((r) => (
+            <span key={r} className="rounded-full bg-jade/10 px-2.5 py-1 font-mono text-xs text-mint ring-1 ring-jade/25">
+              {r}
+            </span>
+          ))}
+        </div>
+        {rows.map((row) => (
+          <div
+            key={row.label}
+            className={cn(
+              "flex items-center gap-3 rounded-xl px-3.5 py-3 ring-1",
+              row.state === "todo" ? "bg-white/[0.02] ring-white/5" : "bg-white/[0.05] ring-white/10",
+            )}
+          >
+            <span
+              className={cn(
+                "flex h-6 w-6 items-center justify-center rounded-full",
+                row.state === "done" && "bg-mint text-obsidian",
+                row.state === "active" && "bg-gold/20 text-gold ring-1 ring-gold/40",
+                row.state === "todo" && "ring-1 ring-white/15",
+              )}
+            >
+              {row.state === "done" && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+              {row.state === "active" && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+            </span>
+            <span className={cn("text-sm", row.state === "todo" ? "text-mist" : "text-ink")}>{row.label}</span>
+          </div>
         ))}
+        <div className="flex items-center gap-2 font-mono text-xs text-mist">
+          <Mail className="h-3.5 w-3.5 text-mint" aria-hidden="true" />
+          OTP recovery · email alerts
+        </div>
       </div>
-    </section>
+    </div>
   )
 }
 
-function Experience() {
+function EcoPreview() {
   return (
-    <section id="buildlog" className="relative">
-      <ScrollReveal><SectionHeading overline="Professional Journey">Project <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">Experience</span></SectionHeading></ScrollReveal>
-      <div className="mx-auto max-w-4xl space-y-8">
-        {experienceData.map((exp, idx) => (
-          <ScrollReveal key={idx} delay={idx * 0.15} direction={idx % 2 === 0 ? "left" : "right"}>
-            <motion.div whileHover={{ y: -4, scale: 1.01 }} className="cursor-glow group relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 p-8 ring-1 ring-white/10 transition-all hover:ring-cyan-400/50">
-              <motion.div className={`absolute inset-0 bg-gradient-to-br ${exp.gradient} opacity-0 transition-opacity group-hover:opacity-5`} />
-              <div className="relative flex flex-col gap-6 md:flex-row md:items-start">
-                <motion.span whileHover={{ rotate: 15, scale: 1.1 }} className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${exp.gradient} ring-1 ring-white/20 shadow-lg`}><exp.Icon className="h-8 w-8 text-white" /></motion.span>
-                <div className="flex-1">
-                  <div className="mb-4 flex flex-wrap items-center gap-3"><span className={`rounded-full bg-gradient-to-r ${exp.gradient} bg-opacity-10 px-4 py-1.5 text-xs font-medium text-white ring-1 ring-white/20`}>{exp.period}</span></div>
-                  <h3 className="mb-2 font-display text-xl font-bold text-white">{exp.title}</h3>
-                  <p className={`mb-4 text-sm font-semibold bg-gradient-to-r ${exp.gradient} bg-clip-text text-transparent`}>{exp.company}</p>
-                  <p className="text-base leading-relaxed text-slate-400">{exp.description}</p>
-                </div>
-              </div>
-            </motion.div>
-          </ScrollReveal>
+    <div className="relative h-full w-full overflow-hidden bg-gradient-to-br from-gold/15 via-midnight to-obsidian">
+      <div aria-hidden="true" className="bg-grid absolute inset-0 opacity-60" />
+      <svg viewBox="0 0 320 180" className="relative h-full w-full" role="img" aria-label="Pickup route from schedule to collect to recycle">
+        <path
+          d="M28 138 C 88 138, 92 62, 160 70 S 252 142, 296 52"
+          fill="none"
+          className="stroke-gold/70"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeDasharray="6 6"
+          style={{ animation: "dash-flow 2.4s linear infinite" }}
+        />
+        {[
+          { x: 28, y: 138, label: "Schedule", anchor: "start" },
+          { x: 160, y: 70, label: "Collect", anchor: "middle" },
+          { x: 296, y: 52, label: "Recycle", anchor: "end" },
+        ].map((n) => (
+          <g key={n.label}>
+            <circle cx={n.x} cy={n.y} r="9" className="fill-midnight stroke-gold" strokeWidth="2.5" />
+            <circle cx={n.x} cy={n.y} r="3" className="fill-gold" />
+            <text
+              x={n.x}
+              y={n.y + (n.label === "Collect" ? -18 : 26)}
+              textAnchor={n.anchor}
+              className="fill-mist"
+              style={{ fontFamily: "var(--font-mono)", fontSize: 10 }}
+            >
+              {n.label}
+            </text>
+          </g>
         ))}
-      </div>
-    </section>
+      </svg>
+    </div>
   )
 }
 
-function Education() {
+function ITActPreview() {
   return (
-    <section id="education" className="relative">
-      <ScrollReveal><SectionHeading overline="Academic Journey">Education <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">&</span> Background</SectionHeading></ScrollReveal>
-      <div className="mx-auto max-w-4xl space-y-6">
-        {educationData.map((edu, idx) => (
-          <ScrollReveal key={idx} delay={idx * 0.15} direction={idx % 2 === 0 ? "left" : "right"}>
-            <motion.div whileHover={{ y: -4, scale: 1.01 }} className="cursor-glow group relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 p-8 ring-1 ring-white/10 transition-all hover:ring-cyan-400/50">
-              <motion.div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-purple-500/10 opacity-0 transition-opacity group-hover:opacity-100" animate={{ backgroundPosition: ["0% 0%", "100% 100%"] }} transition={{ duration: 5, repeat: Infinity, repeatType: "reverse" }} />
-              <div className="relative flex flex-col gap-6 md:flex-row md:items-start">
-                <motion.span whileHover={{ rotate: 15, scale: 1.1 }} className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-400 ring-1 ring-white/20 shadow-lg"><GraduationCap className="h-8 w-8 text-white" /></motion.span>
-                <div className="flex-1">
-                  <div className="mb-4 flex flex-wrap items-center gap-3">
-                    <span className="rounded-full bg-cyan-400/10 px-4 py-1.5 text-xs font-medium text-cyan-400 ring-1 ring-cyan-400/30">{edu.period}</span>
-                    {edu.status === "current" && <motion.span animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, repeat: Infinity }} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-4 py-1.5 text-xs font-medium text-emerald-400 ring-1 ring-emerald-400/30"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" /></span>Pursuing</motion.span>}
-                  </div>
-                  <h3 className="mb-2 font-display text-xl font-bold text-white">{edu.degree}</h3>
-                  <p className="mb-4 text-sm font-semibold text-purple-400">{edu.school}</p>
-                  <p className="text-base leading-relaxed text-slate-400">{edu.description}</p>
-                </div>
-              </div>
-            </motion.div>
-          </ScrollReveal>
-        ))}
+    <div className="relative h-full w-full overflow-hidden bg-gradient-to-br from-ice/15 via-midnight to-obsidian">
+      <div aria-hidden="true" className="bg-grid absolute inset-0 opacity-60" />
+      <div className="relative mx-auto flex h-full max-w-xs flex-col justify-center gap-2.5 p-5">
+        <div className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-white/10 px-3.5 py-2.5 text-sm text-ink">
+          Ask about the IT Act
+        </div>
+        <div className="flex max-w-[88%] items-start gap-2.5 rounded-2xl rounded-bl-md bg-ice/10 px-3.5 py-2.5 ring-1 ring-ice/25">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ice" aria-hidden="true" />
+          <span className="flex items-center gap-1 pt-1.5" aria-hidden="true">
+            {[0, 1, 2].map((d) => (
+              <span
+                key={d}
+                className="h-1.5 w-1.5 animate-pulse rounded-full bg-ice"
+                style={{ animationDelay: `${d * 160}ms` }}
+              />
+            ))}
+          </span>
+        </div>
+        <span className="font-mono text-xs text-mist">Runs locally via Ollama</span>
       </div>
-    </section>
+    </div>
+  )
+}
+
+function ProjectPreview({ id }) {
+  if (id === "rcss-grievance") return <RCSSPreview />
+  if (id === "clean-eco") return <EcoPreview />
+  return <ITActPreview />
+}
+
+function ProjectCard({ project, featured, onOpen }) {
+  const a = ACCENT[project.accent]
+  const reduce = useReducedMotion()
+  const previewRef = useRef(null)
+
+  /* The preview window stays put while the artwork inside drifts a few pixels.
+     Translate only (no scale), so the text inside stays sharp. */
+  const { scrollYProgress } = useScroll({ target: previewRef, offset: ["start end", "end start"] })
+  const previewY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [-18, 18])
+
+  return (
+    <SpotlightCard
+      as={motion.article}
+      variants={staggerItem}
+      whileHover={{ y: -6 }}
+      whileTap={{ scale: 0.99 }}
+      transition={{ type: "spring", stiffness: 300, damping: 24 }}
+      onClick={() => onOpen(project)}
+      className={cn("group flex cursor-pointer flex-col overflow-hidden", featured ? "lg:col-span-3 lg:row-span-2" : "lg:col-span-2")}
+    >
+      <div
+        ref={previewRef}
+        className={cn("relative overflow-hidden border-b border-white/5", featured ? "min-h-[15rem] flex-1" : "h-44")}
+      >
+        <motion.div style={{ y: previewY }} className="absolute -inset-y-5 inset-x-0">
+          <ProjectPreview id={project.id} />
+        </motion.div>
+      </div>
+
+      <div className="p-6 sm:p-7">
+        <div className="flex items-start gap-4">
+          <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105", a.icon)}>
+            <project.Icon className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h3 className={cn("font-display font-semibold tracking-tight text-ink", featured ? "text-2xl sm:text-3xl" : "text-xl")}>
+              {project.title}
+            </h3>
+            <p className={cn("mt-1 text-sm", a.text)}>{project.subtitle}</p>
+          </div>
+        </div>
+
+        <p className="mt-4 text-sm leading-relaxed text-mist">{project.summary}</p>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {project.tech.map((t) => (
+            <TechBadge key={t}>{t}</TechBadge>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          aria-label={`Open case study: ${project.title}`}
+          className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-colors group-hover:text-mint"
+        >
+          Open case study
+          <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+        </button>
+      </div>
+    </SpotlightCard>
+  )
+}
+
+function CaseStudyModal({ project, onClose }) {
+  const panelRef = useRef(null)
+  const closeRef = useRef(null)
+  const reduce = useReducedMotion()
+
+  useEffect(() => {
+    if (!project) return
+    const opener = document.activeElement
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    closeRef.current?.focus()
+
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        onClose()
+        return
+      }
+      if (e.key === "Tab" && panelRef.current) {
+        const focusable = panelRef.current.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        if (!focusable.length) return
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
+    }
+    document.addEventListener("keydown", onKey)
+
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      document.body.style.overflow = prevOverflow
+      if (opener instanceof HTMLElement) opener.focus()
+    }
+  }, [project, onClose])
+
+  const meta = project ? experienceData.find((e) => e.title.startsWith(project.title)) : null
+  const a = project ? ACCENT[project.accent] : null
+
+  return createPortal(
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          key="case-study-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          onClick={onClose}
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-obsidian/80 p-0 backdrop-blur-md sm:items-center sm:p-6"
+        >
+          <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="case-study-title"
+            initial={{ opacity: 0, y: 56, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 32, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 260, damping: 28, mass: 0.9 }}
+            onClick={(e) => e.stopPropagation()}
+            className="glass-strong relative max-h-[92svh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-3xl"
+          >
+            <motion.button
+              ref={closeRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Close case study"
+              whileHover={{ rotate: 90 }}
+              whileTap={{ scale: 0.88 }}
+              transition={{ type: "spring", stiffness: 420, damping: 24 }}
+              className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-obsidian/70 text-ink ring-1 ring-white/15 transition-colors hover:bg-obsidian"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </motion.button>
+
+            <motion.div
+              initial={reduce ? false : { clipPath: "inset(0 0 100% 0)" }}
+              animate={{ clipPath: "inset(0 0 0% 0)" }}
+              transition={{ duration: 0.7, delay: 0.08, ease }}
+              className="h-56 overflow-hidden border-b border-white/5"
+            >
+              <ProjectPreview id={project.id} />
+            </motion.div>
+
+            <motion.div variants={modalStagger} initial="hidden" animate="show" className="p-6 sm:p-8">
+              <motion.h3
+                variants={modalItem}
+                id="case-study-title"
+                className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
+              >
+                {project.title}
+              </motion.h3>
+              <motion.p variants={modalItem} className={cn("mt-1 text-sm", a.text)}>
+                {project.subtitle}
+              </motion.p>
+
+              {meta && (
+                <motion.p variants={modalItem} className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-mist">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    {meta.company}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    {meta.period}
+                  </span>
+                </motion.p>
+              )}
+
+              <motion.p variants={modalItem} className="mt-5 text-base leading-relaxed text-ink/90">
+                {project.summary}
+              </motion.p>
+
+              <motion.h4 variants={modalItem} className="mt-8 font-display text-lg font-semibold text-ink">
+                What I built
+              </motion.h4>
+              <motion.ul variants={modalStagger} className="mt-3 space-y-3">
+                {project.details.map((d) => (
+                  <motion.li key={d} variants={modalItem} className="flex gap-3 text-sm leading-relaxed text-mist">
+                    <CheckCircle2 className={cn("mt-0.5 h-4 w-4 shrink-0", a.text)} aria-hidden="true" />
+                    <span>{d}</span>
+                  </motion.li>
+                ))}
+              </motion.ul>
+
+              <motion.h4 variants={modalItem} className="mt-8 font-display text-lg font-semibold text-ink">
+                Stack
+              </motion.h4>
+              <motion.div variants={modalItem} className="mt-3 flex flex-wrap gap-2">
+                {project.tech.map((t) => (
+                  <TechBadge key={t}>{t}</TechBadge>
+                ))}
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
   )
 }
 
 function Projects() {
-  const [active, setActive] = useState(null)
+  const [activeProject, setActiveProject] = useState(null)
+  const closeModal = useCallback(() => setActiveProject(null), [])
+
   return (
-    <section id="work" className="relative">
-      <ScrollReveal><SectionHeading overline="Portfolio">Featured <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">Projects</span></SectionHeading></ScrollReveal>
-      <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-2">
-        {projectsData.map((proj, idx) => (
-          <ScrollReveal key={proj.id} delay={idx * 0.1}>
-            <TiltCard className="cursor-glow group h-full" intensity={12}>
-              <motion.button layoutId={`card-${proj.id}`} onClick={() => setActive(proj)} className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 p-8 text-left ring-1 ring-white/10 transition-all hover:ring-cyan-400/50">
-                <motion.div className={`absolute inset-0 bg-gradient-to-br ${proj.gradient} opacity-0 transition-opacity group-hover:opacity-10`} />
-                <div className="relative flex h-full flex-col">
-                  <div className="mb-6 flex items-center justify-between">
-                    <motion.span whileHover={{ rotate: 15, scale: 1.1 }} className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${proj.gradient} ring-1 ring-white/20 shadow-lg`}><proj.Icon className="h-7 w-7 text-white" /></motion.span>
-                    <span className="font-mono text-sm text-slate-500">#{proj.tag}</span>
-                  </div>
-                  <motion.h3 layoutId={`title-${proj.id}`} className="mb-2 font-display text-2xl font-bold text-white">{proj.title}</motion.h3>
-                  <p className={`mb-4 text-sm font-semibold bg-gradient-to-r ${proj.gradient} bg-clip-text text-transparent`}>{proj.subtitle}</p>
-                  <p className="mb-6 flex-1 text-base leading-relaxed text-slate-400">{proj.summary}</p>
-                  <div className="flex flex-wrap gap-2 border-t border-white/10 pt-6">{proj.tech.map((t) => <motion.span key={t} whileHover={{ scale: 1.1 }} className="rounded-lg bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 ring-1 ring-white/10">{t}</motion.span>)}</div>
-                  <motion.span className={`mt-6 inline-flex items-center gap-1 text-sm font-semibold bg-gradient-to-r ${proj.gradient} bg-clip-text text-transparent`} whileHover={{ x: 5 }}>View Details<ChevronRight className="h-4 w-4" /></motion.span>
-                </div>
-              </motion.button>
-            </TiltCard>
-          </ScrollReveal>
+    <section id="work" className="relative isolate py-24 lg:py-32">
+      <ParallaxGlow
+        color="rgb(16 185 129 / 11%)"
+        className="-right-56 top-24 h-[34rem] w-[34rem]"
+      />
+
+      <SectionHeader
+        title="Selected projects"
+        description="Three builds across web, mobile and applied AI. Open any card for the case study."
+      />
+
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="show"
+        viewport={inViewOnce}
+        className="mt-12 grid gap-5 lg:grid-cols-5"
+      >
+        {projectsData.map((p, i) => (
+          <ProjectCard key={p.id} project={p} featured={i === 0} onOpen={setActiveProject} />
         ))}
-      </div>
-      <AnimatePresence>{active && <ProjectModal project={active} onClose={() => setActive(null)} />}</AnimatePresence>
-    </section>
-  )
-}
-
-function ProjectModal({ project, onClose }) {
-  return (
-    <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <motion.div onClick={onClose} className="absolute inset-0 bg-black/80 backdrop-blur-md" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-      <motion.div layoutId={`card-${project.id}`} className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl bg-slate-900 p-8 shadow-2xl ring-1 ring-white/10" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} transition={{ type: "spring", stiffness: 400, damping: 30 }}>
-        <motion.button onClick={onClose} whileHover={{ scale: 1.1, rotate: 90 }} whileTap={{ scale: 0.9 }} className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-white ring-1 ring-white/10 transition-all hover:bg-white/10"><X className="h-5 w-5" /></motion.button>
-        <motion.span className={`mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${project.gradient} ring-1 ring-white/20 shadow-lg`}><project.Icon className="h-8 w-8 text-white" /></motion.span>
-        <motion.h3 layoutId={`title-${project.id}`} className="mb-2 font-display text-3xl font-bold text-white">{project.title}</motion.h3>
-        <p className={`mb-8 text-base font-semibold bg-gradient-to-r ${project.gradient} bg-clip-text text-transparent`}>{project.subtitle}</p>
-        <motion.ul initial="hidden" animate="visible" variants={{ visible: { transition: { staggerChildren: 0.08, delayChildren: 0.2 } } }} className="mb-8 space-y-4">
-          {project.details.map((d, i) => <motion.li key={i} variants={{ hidden: { opacity: 0, x: -20 }, visible: { opacity: 1, x: 0 } }} className="flex gap-3 text-base leading-relaxed text-slate-300"><ArrowUpRight className={`mt-1 h-5 w-5 shrink-0 bg-gradient-to-r ${project.gradient} bg-clip-text text-transparent`} />{d}</motion.li>)}
-        </motion.ul>
-        <div className="flex flex-wrap gap-2 border-t border-white/10 pt-6">{project.tech.map((t, i) => <motion.span key={t} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + i * 0.05 }} whileHover={{ scale: 1.1 }} className="rounded-lg bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 ring-1 ring-white/10">{t}</motion.span>)}</div>
       </motion.div>
-    </motion.div>
+
+      <CaseStudyModal project={activeProject} onClose={closeModal} />
+    </section>
   )
 }
 
 /* ------------------------------------------------------------------ */
-/*  CERTIFICATIONS - IMPROVED VISIBLE GLOW                             */
+/*  SKILLS — AUTO-SCROLLING MARQUEE                                    */
 /* ------------------------------------------------------------------ */
 
-function Certifications() {
-  const getBrandIcon = (brand) => {
-    if (brand === "google") return GoogleIcon
-    if (brand === "ibm") return IBMIcon
-    return CompanyIcon
+const totalSkills = skillsData.reduce((n, c) => n + c.skills.length, 0)
+
+const skillTabs = [
+  { id: "all", label: "All skills", count: totalSkills, Icon: Layers, accent: "jade" },
+  ...skillsData.map((c, i) => ({
+    id: String(i),
+    label: c.category,
+    count: c.skills.length,
+    Icon: c.Icon,
+    accent: c.accent,
+  })),
+]
+
+function SkillPill({ skill, accent, hidden = false }) {
+  const p = proficiency(skill.level)
+  const a = ACCENT[accent]
+  return (
+    <li
+      aria-hidden={hidden || undefined}
+      className="skill-pill glass flex shrink-0 items-center gap-3 rounded-2xl py-2.5 pl-2.5 pr-5"
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] ring-1 ring-white/10">
+        <SkillIcon name={skill.name} />
+      </span>
+      <span className="flex flex-col">
+        <span className="whitespace-nowrap font-medium leading-tight text-ink">{skill.name}</span>
+        <span className="mt-1.5 flex items-center gap-1.5 font-mono text-[11px] leading-none text-mist">
+          <span className="flex gap-0.5" aria-hidden="true">
+            {[0, 1, 2].map((n) => (
+              <span key={n} className={cn("h-1.5 w-2 rounded-full", n < p.pips ? a.bar : "bg-white/10")} />
+            ))}
+          </span>
+          {p.label}
+        </span>
+      </span>
+    </li>
+  )
+}
+
+/*
+  One marquee track. Motion is driven by a single motion value written
+  every frame (transform only, no React state), with a spring-smoothed speed
+  factor so hover / focus / pause ease the track to a stop and back.
+
+  Seamless loop: the pill set is rendered twice, back to back, and the track
+  wraps by exactly one measured set width, so there is no jump at the seam.
+  Each set carries trailing padding equal to the gap, keeping both halves identical.
+*/
+function MarqueeRow({ skills, accent, dir = 1, speed = 36, paused, reduce, label }) {
+  const rowRef = useRef(null)
+  const setRef = useRef(null)
+  const x = useMotionValue(0)
+  const factor = useSpring(1, { stiffness: 70, damping: 18, mass: 0.6 })
+  const widthRef = useRef(0)
+  const holdRef = useRef(false)
+  const inView = useInView(rowRef, { margin: "120px 0px" })
+
+  const sync = useCallback(() => {
+    factor.set(holdRef.current || paused ? 0 : 1)
+  }, [factor, paused])
+
+  useEffect(() => {
+    sync()
+  }, [sync])
+
+  /* Repeat the pills until one set is comfortably wider than the panel */
+  const loop = useMemo(() => {
+    const reps = Math.max(1, Math.ceil(9 / skills.length))
+    return Array.from({ length: reps }, () => skills).flat()
+  }, [skills])
+
+  useEffect(() => {
+    if (reduce || !setRef.current) return
+    const el = setRef.current
+    const measure = () => {
+      const w = el.getBoundingClientRect().width
+      if (!w) return
+      const first = widthRef.current === 0
+      widthRef.current = w
+      if (first) x.set(dir === 1 ? 0 : -w)
+      else x.set(Math.min(0, Math.max(-w, x.get())))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [reduce, dir, x, loop])
+
+  useAnimationFrame((_, delta) => {
+    const w = widthRef.current
+    if (reduce || !w || !inView) return
+    const f = factor.get()
+    if (f < 0.002) return
+    const step = (speed * f * Math.min(delta, 64)) / 1000
+    let next = x.get() - dir * step
+    if (next <= -w) next += w
+    else if (next > 0) next -= w
+    x.set(next)
+  })
+
+  /* Reduced motion: no animation at all, just a wrapped static list */
+  if (reduce) {
+    return (
+      <ul role="list" aria-label={label} className="flex flex-wrap gap-3 px-5 sm:px-7">
+        {skills.map((s) => (
+          <SkillPill key={s.name} skill={s} accent={accent} />
+        ))}
+      </ul>
+    )
   }
 
-  const getBrandTheme = (brand) => {
-    if (brand === "google") return {
-      name: "Google",
-      glowColor: "#4285F4",
-      glowShadow: "0 0 25px rgba(66, 133, 244, 0.6), 0 0 50px rgba(66, 133, 244, 0.4), 0 0 80px rgba(66, 133, 244, 0.2)",
-      borderColor: "rgba(66, 133, 244, 0.7)",
-      gradientOverlay: "from-blue-500/20 via-red-500/15 to-yellow-500/20",
-      badgeGradient: "linear-gradient(135deg, #4285F4, #EA4335, #FBBC05, #34A853)",
-      progressGradient: "linear-gradient(to right, #4285F4, #EA4335, #FBBC05, #34A853)",
-    }
-    if (brand === "ibm") return {
-      name: "IBM",
-      glowColor: "#0F62FE",
-      glowShadow: "0 0 25px rgba(15, 98, 254, 0.6), 0 0 50px rgba(15, 98, 254, 0.4), 0 0 80px rgba(15, 98, 254, 0.2)",
-      borderColor: "rgba(15, 98, 254, 0.7)",
-      gradientOverlay: "from-blue-600/20 to-blue-400/20",
-      badgeGradient: "linear-gradient(135deg, #0F62FE, #4589FF)",
-      progressGradient: "linear-gradient(to right, #0F62FE, #4589FF)",
-    }
-    return {
-      name: "Industry",
-      glowColor: "#06B6D4",
-      glowShadow: "0 0 25px rgba(6, 182, 212, 0.6), 0 0 50px rgba(6, 182, 212, 0.4), 0 0 80px rgba(6, 182, 212, 0.2)",
-      borderColor: "rgba(6, 182, 212, 0.7)",
-      gradientOverlay: "from-cyan-500/20 to-purple-500/20",
-      badgeGradient: "linear-gradient(135deg, #06B6D4, #A855F7)",
-      progressGradient: "linear-gradient(to right, #06B6D4, #A855F7)",
-    }
+  const hold = (value) => {
+    holdRef.current = value
+    sync()
   }
 
   return (
-    <section id="credentials" className="relative">
-      <ScrollReveal><SectionHeading overline="Achievements">Certifications <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">&</span> Training</SectionHeading></ScrollReveal>
-      <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
-        {certificationsData.map((cert, idx) => {
-          const isLastOdd = idx === certificationsData.length - 1 && certificationsData.length % 2 === 1
-          const BrandIcon = getBrandIcon(cert.brand)
-          const theme = getBrandTheme(cert.brand)
+    <div
+      ref={rowRef}
+      role="group"
+      aria-label={`${label}, scrolling list`}
+      tabIndex={0}
+      onPointerEnter={(e) => e.pointerType === "mouse" && hold(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && hold(false)}
+      onPointerDown={(e) => e.pointerType !== "mouse" && hold(true)}
+      onPointerUp={(e) => e.pointerType !== "mouse" && hold(false)}
+      onPointerCancel={() => hold(false)}
+      onFocus={() => hold(true)}
+      onBlur={() => hold(false)}
+      className="marquee-mask relative overflow-hidden py-2"
+    >
+      <motion.div style={{ x }} className="flex w-max will-change-transform">
+        <ul ref={setRef} role="list" aria-label={label} className="flex shrink-0 gap-3 pr-3">
+          {loop.map((s, i) => (
+            <SkillPill key={`${s.name}-${i}`} skill={s} accent={accent} hidden={i >= skills.length} />
+          ))}
+        </ul>
+        <ul role="list" aria-hidden="true" className="flex shrink-0 gap-3 pr-3">
+          {loop.map((s, i) => (
+            <SkillPill key={`${s.name}-dup-${i}`} skill={s} accent={accent} hidden />
+          ))}
+        </ul>
+      </motion.div>
+    </div>
+  )
+}
 
-          return (
-            <ScrollReveal key={cert.title} delay={idx * 0.15} direction={idx % 2 === 0 ? "left" : "right"} className={isLastOdd ? "md:col-span-2 md:mx-auto md:w-1/2" : undefined}>
-              <TiltCard intensity={6}>
-                <motion.div
-                  whileHover={{ y: -4, scale: 1.02 }}
-                  className="cursor-glow group relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 p-6 ring-1 ring-white/10 transition-all duration-500"
-                  style={{
-                    boxShadow: '0 0 0px transparent',
-                    border: '1px solid transparent',
-                    transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.boxShadow = theme.glowShadow
-                    e.currentTarget.style.borderColor = theme.borderColor
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.boxShadow = '0 0 0px transparent'
-                    e.currentTarget.style.borderColor = 'transparent'
-                  }}
+function Skills() {
+  const reduce = useReducedMotion()
+  const [filter, setFilter] = useState("all")
+  const [paused, setPaused] = useState(false)
+
+  /* "All" shows one row per category, alternating direction.
+     A single category is split across two rows that run opposite ways. */
+  const rows = useMemo(() => {
+    if (filter === "all") {
+      return skillsData.map((c, i) => ({
+        key: c.category,
+        title: c.category,
+        Icon: c.Icon,
+        accent: c.accent,
+        skills: c.skills,
+        dir: i % 2 === 0 ? 1 : -1,
+        speed: [34, 40, 30][i] ?? 34,
+      }))
+    }
+    const c = skillsData[Number(filter)]
+    return [0, 1].map((r) => ({
+      key: `${c.category}-${r}`,
+      title: c.category,
+      Icon: c.Icon,
+      accent: c.accent,
+      skills: c.skills.filter((_, i) => i % 2 === r),
+      dir: r === 0 ? 1 : -1,
+      speed: r === 0 ? 36 : 42,
+    }))
+  }, [filter])
+
+  const onTabKeyDown = (e) => {
+    const index = skillTabs.findIndex((t) => t.id === filter)
+    const last = skillTabs.length - 1
+    let next = null
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = index === last ? 0 : index + 1
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = index === 0 ? last : index - 1
+    if (e.key === "Home") next = 0
+    if (e.key === "End") next = last
+    if (next === null) return
+    e.preventDefault()
+    setFilter(skillTabs[next].id)
+    document.getElementById(`skill-tab-${skillTabs[next].id}`)?.focus()
+  }
+
+  return (
+    <section id="skills" className="relative isolate py-24 lg:py-32">
+      <ParallaxGlow
+        color="rgb(245 158 11 / 8%)"
+        className="-left-56 top-40 h-[32rem] w-[32rem]"
+        from={-60}
+        to={100}
+      />
+
+      <SectionHeader
+        title="Technical capabilities"
+        description="The tools I work with across mobile, backend and AI, grouped by area."
+      />
+
+      <Reveal className="mt-12">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div
+            role="tablist"
+            aria-label="Skill categories"
+            onKeyDown={onTabKeyDown}
+            className="hide-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+          >
+            {skillTabs.map((t) => {
+              const selected = t.id === filter
+              return (
+                <button
+                  key={t.id}
+                  id={`skill-tab-${t.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls="skills-panel"
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => setFilter(t.id)}
+                  className={cn(
+                    "relative flex shrink-0 items-center gap-2.5 rounded-full py-2 pl-2 pr-4 text-sm font-medium transition-colors",
+                    selected ? "text-ink" : "text-mist hover:text-ink",
+                  )}
                 >
-                  <motion.div 
-                    className={`absolute inset-0 bg-gradient-to-br ${theme.gradientOverlay} opacity-0 transition-opacity duration-500 group-hover:opacity-100`}
-                  />
-                  
-                  <div className="relative flex items-start gap-5">
-                    <motion.div whileHover={{ scale: 1.1 }} className="relative">
-                      <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/5 ring-1 ring-white/10 transition-all duration-500 group-hover:ring-cyan-400/30">
-                        <BrandIcon className="h-9 w-9" />
+                  {selected && (
+                    <motion.span
+                      layoutId="skill-tab-bg"
+                      className="absolute inset-0 rounded-full bg-white/[0.08] ring-1 ring-white/15"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <span className={cn("relative flex h-7 w-7 items-center justify-center rounded-full ring-1", ACCENT[t.accent].icon)}>
+                    <t.Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span className="relative whitespace-nowrap">{t.label}</span>
+                  <span className="relative font-mono text-xs text-mist">{t.count}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <div className="flex items-center gap-4 font-mono text-xs text-mist" aria-hidden="true">
+              {[3, 2, 1].map((n) => (
+                <span key={n} className="inline-flex items-center gap-1.5">
+                  <span className="flex gap-0.5">
+                    {[0, 1, 2].map((p) => (
+                      <span key={p} className={cn("h-1.5 w-2 rounded-full", p < n ? ACCENT.jade.bar : "bg-white/10")} />
+                    ))}
+                  </span>
+                  {n === 3 ? "Advanced" : n === 2 ? "Proficient" : "Working"}
+                </span>
+              ))}
+            </div>
+
+            {!reduce && (
+              <motion.button
+                type="button"
+                onClick={() => setPaused((p) => !p)}
+                {...press}
+                className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-ink hover:bg-white/[0.07]"
+              >
+                {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+                {paused ? "Resume scrolling" : "Pause scrolling"}
+              </motion.button>
+            )}
+          </div>
+        </div>
+
+        <div
+          id="skills-panel"
+          role="tabpanel"
+          aria-labelledby={`skill-tab-${filter}`}
+          className="glass mt-5 overflow-hidden rounded-3xl py-6 sm:py-8"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={filter}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.28, ease }}
+              className="space-y-6"
+            >
+              {rows.map((row) => (
+                <div key={row.key}>
+                  {filter === "all" && (
+                    <div className="mb-2 flex items-center gap-2.5 px-5 sm:px-7">
+                      <span className={cn("flex h-6 w-6 items-center justify-center rounded-lg ring-1", ACCENT[row.accent].icon)}>
+                        <row.Icon className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
-                    </motion.div>
-                    
-                    <div className="flex-1 pt-1">
-                      <div className="mb-2 flex items-center gap-2">
-                        <BadgeCheck className="h-5 w-5 text-cyan-400" />
-                        <h3 className="font-display text-base font-semibold text-white leading-tight">{cert.title}</h3>
-                      </div>
-                      
-                      <div className="mb-2 flex items-center gap-2">
-                        <p className="text-sm font-medium text-cyan-400">{cert.issuer}</p>
-                        <span className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white" style={{ background: theme.badgeGradient }}>{theme.name}</span>
-                      </div>
-                      
-                      <p className="mb-3 text-xs leading-relaxed text-slate-500 group-hover:text-slate-400 transition-colors duration-500">{cert.description}</p>
-                      
-                      <div className="flex items-center gap-2 mb-4">
-                        <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-medium text-slate-400 ring-1 ring-white/10">{cert.credential}</span>
-                        <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-medium text-slate-400 ring-1 ring-white/10">{cert.date}</span>
-                      </div>
-                      
-                      <div className="h-1 overflow-hidden rounded-full bg-white/5">
-                        <motion.div initial={{ width: 0 }} whileInView={{ width: "100%" }} viewport={{ once: true }} transition={{ duration: 1.5, delay: idx * 0.3 }} className="h-full rounded-full" style={{ background: theme.progressGradient }} />
-                      </div>
-                      
-                      <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.5 + idx * 0.2 }} className="mt-3 flex items-center gap-2">
-                        <Trophy className="h-4 w-4 text-yellow-400" />
-                        <Sparkles className="h-4 w-4 text-yellow-400" />
-                        <span className="text-xs font-semibold text-emerald-400">Verified Certificate</span>
-                      </motion.div>
+                      <h3 className="font-display text-sm font-semibold text-ink">{row.title}</h3>
                     </div>
-                  </div>
-                </motion.div>
-              </TiltCard>
-            </ScrollReveal>
-          )
-        })}
+                  )}
+                  <MarqueeRow
+                    skills={row.skills}
+                    accent={row.accent}
+                    dir={row.dir}
+                    speed={row.speed}
+                    paused={paused}
+                    reduce={reduce}
+                    label={row.title}
+                  />
+                </div>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </Reveal>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  JOURNEY (EXPERIENCE + EDUCATION TIMELINE)                          */
+/* ------------------------------------------------------------------ */
+
+function TimelineItem({ item }) {
+  const ref = useRef(null)
+  /* Marker lights up once the card crosses the middle of the viewport,
+     in step with the progress line filling down the rail. */
+  const reached = useInView(ref, { once: true, margin: "0px 0px -45% 0px" })
+  const isEdu = item.kind === "education"
+
+  return (
+    <motion.li
+      ref={ref}
+      initial={{ opacity: 0, x: 28 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={inViewOnce}
+      transition={{ duration: 0.7, ease }}
+      className="relative"
+    >
+      <motion.span
+        animate={{ scale: reached ? 1 : 0.84 }}
+        transition={{ type: "spring", stiffness: 380, damping: 22 }}
+        className={cn(
+          "absolute -left-10 top-5 flex h-8 w-8 items-center justify-center rounded-full bg-midnight ring-1 transition-colors duration-500 sm:-left-14 sm:h-10 sm:w-10",
+          reached ? (isEdu ? "text-mint ring-jade/60" : "text-gold ring-gold/60") : "text-mist ring-white/15",
+        )}
+      >
+        <motion.span
+          aria-hidden="true"
+          initial={{ opacity: 0, scale: 1 }}
+          animate={reached ? { opacity: [0.9, 0], scale: [1, 1.8] } : { opacity: 0, scale: 1 }}
+          transition={{ duration: 1, ease }}
+          className={cn("absolute inset-0 rounded-full ring-2", isEdu ? "ring-mint/50" : "ring-gold/50")}
+        />
+        <item.Icon className="relative h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+      </motion.span>
+
+      <SpotlightCard className="p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={cn(
+              "rounded-full px-2.5 py-1 font-mono text-xs ring-1",
+              isEdu ? ACCENT.jade.chip : ACCENT.gold.chip,
+            )}
+          >
+            {isEdu ? "Education" : "Experience"}
+          </span>
+          {item.status && (
+            <span className="rounded-full bg-white/5 px-2.5 py-1 font-mono text-xs capitalize text-mist ring-1 ring-white/10">
+              {item.status}
+            </span>
+          )}
+          <span className="ml-auto font-mono text-xs text-mist">{item.period}</span>
+        </div>
+        <h3 className="mt-4 font-display text-lg font-semibold leading-snug text-ink sm:text-xl">{item.title}</h3>
+        <p className="mt-1 text-sm text-mint">{item.org}</p>
+        <p className="mt-3 text-sm leading-relaxed text-mist">{item.description}</p>
+      </SpotlightCard>
+    </motion.li>
+  )
+}
+
+function Journey() {
+  const trackRef = useRef(null)
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start 75%", "end 55%"] })
+  const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.2 })
+
+  return (
+    <section id="journey" className="relative isolate py-24 lg:py-32">
+      <ParallaxGlow
+        color="rgb(56 189 248 / 7%)"
+        className="-right-48 top-1/3 h-[30rem] w-[30rem]"
+        from={-90}
+        to={90}
+      />
+
+      <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <SectionHeader
+            title="Experience & education"
+            description="Study and project work in one timeline, newest first."
+          />
+        </div>
+
+        <div ref={trackRef} className="relative pl-10 sm:pl-14">
+          <div aria-hidden="true" className="absolute bottom-2 left-4 top-2 w-px bg-white/10 sm:left-5" />
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleY }}
+            className="absolute bottom-2 left-4 top-2 w-px origin-top bg-gradient-to-b from-mint via-jade to-gold sm:left-5"
+          />
+
+          <ol className="space-y-6">
+            {timelineData.map((item) => (
+              <TimelineItem key={item.title} item={item} />
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   )
 }
 
 /* ------------------------------------------------------------------ */
-/*  CONTACT - UPDATED WITH WEB3FORMS INTEGRATION                       */
+/*  CREDENTIALS                                                        */
 /* ------------------------------------------------------------------ */
 
-function Contact() {
-  const [copied, setCopied] = useState(false)
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  })
-  const [formStatus, setFormStatus] = useState("idle") // idle, sending, sent, error
-  const [charCount, setCharCount] = useState(0)
+function Credentials() {
+  return (
+    <section id="credentials" className="py-24 lg:py-32">
+      <SectionHeader title="Credentials" description="Certifications and industry exposure." />
 
-  // IMPORTANT: Replace with your actual Web3Forms access key
-  // Get your free access key at https://web3forms.com/
-  const WEB3FORMS_ACCESS_KEY = "1c1e4594-402c-4a2b-a1c3-357dc69c10e8"
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="show"
+        viewport={inViewOnce}
+        className="mt-12 grid gap-5 md:grid-cols-3"
+      >
+        {certificationsData.map((c) => (
+          <SpotlightCard
+            key={c.title}
+            as={motion.article}
+            variants={staggerItem}
+            whileHover={{ y: -5 }}
+            transition={{ type: "spring", stiffness: 300, damping: 24 }}
+            className="group flex flex-col p-7"
+          >
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/[0.06] text-gold ring-1 ring-white/10 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105">
+              <BrandIcon brand={c.brand} className="h-7 w-7" />
+            </span>
+            <p className="mt-6 text-sm text-mint">{c.issuer}</p>
+            <h3 className="mt-1 font-display text-xl font-semibold leading-snug text-ink">{c.title}</h3>
+            <p className="mt-3 flex-1 text-sm leading-relaxed text-mist">{c.description}</p>
+            <div className="mt-6 flex items-center justify-between border-t border-white/5 pt-4 font-mono text-xs text-mist">
+              <span className="inline-flex items-center gap-1.5">
+                <BadgeCheck className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+                {c.credential}
+              </span>
+              <span>{c.date}</span>
+            </div>
+          </SpotlightCard>
+        ))}
+      </motion.div>
+    </section>
+  )
+}
 
-  const copyEmail = useCallback(() => { 
-    navigator.clipboard.writeText(profile.email); 
-    setCopied(true); 
-    setTimeout(() => setCopied(false), 2000) 
-  }, [])
+/* ------------------------------------------------------------------ */
+/*  CONTACT (WEB3FORMS)                                                */
+/* ------------------------------------------------------------------ */
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function validateForm(v) {
+  const errors = {}
+  if (!v.name.trim()) errors.name = "Enter your name."
+  if (!v.email.trim()) errors.email = "Enter your email address."
+  else if (!EMAIL_PATTERN.test(v.email.trim())) errors.email = "Enter a valid email address, like name@example.com."
+  if (v.message.trim().length < 10) errors.message = "Write at least 10 characters so I have some context."
+  return errors
+}
+
+const fieldClass =
+  "w-full rounded-xl border bg-white/[0.03] px-4 py-3 text-ink outline-none transition placeholder:text-mist/60 focus-visible:outline-none focus:ring-4"
+
+function Field({ id, label, optional, error, children }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 flex items-center justify-between text-sm font-medium text-ink">
+        {label}
+        {optional && <span className="font-mono text-xs font-normal text-mist">Optional</span>}
+      </label>
+      {children}
+      <div id={`${id}-error`} className="min-h-[1.25rem]">
+        <AnimatePresence initial={false}>
+          {error && (
+            <motion.p
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="mt-1.5 flex items-center gap-1.5 text-xs text-red-300"
+            >
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {error}
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+}
+
+function Contact({ onCopy, copied }) {
+  const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" })
+  const [touched, setTouched] = useState({})
+  const [formStatus, setFormStatus] = useState("idle") // idle | sending | sent | error
+  const resetTimer = useRef(null)
+
+  useEffect(() => () => clearTimeout(resetTimer.current), [])
+
+  const errors = validateForm(formData)
+  const showError = (name) => (touched[name] ? errors[name] : undefined)
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-    if (name === "message") {
-      setCharCount(value.length)
-    }
+    setFormData((prev) => ({ ...prev, [name]: value }))
+  }
+
+  const handleBlur = (e) => {
+    const { name } = e.target
+    setTouched((prev) => ({ ...prev, [name]: true }))
+  }
+
+  const scheduleReset = () => {
+    clearTimeout(resetTimer.current)
+    resetTimer.current = setTimeout(() => setFormStatus("idle"), 5000)
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setTouched({ name: true, email: true, message: true, subject: true })
+    if (Object.keys(errors).length > 0) return
+
     setFormStatus("sending")
 
     try {
@@ -884,7 +1994,7 @@ function Contact() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Accept": "application/json"
+          Accept: "application/json",
         },
         body: JSON.stringify({
           access_key: WEB3FORMS_ACCESS_KEY,
@@ -894,7 +2004,7 @@ function Contact() {
           message: formData.message,
           from_name: "Portfolio Contact Form",
           botcheck: false,
-        })
+        }),
       })
 
       const data = await response.json()
@@ -902,289 +2012,236 @@ function Contact() {
       if (data.success) {
         setFormStatus("sent")
         setFormData({ name: "", email: "", subject: "", message: "" })
-        setCharCount(0)
-        setTimeout(() => setFormStatus("idle"), 5000)
+        setTouched({})
+        scheduleReset()
       } else {
         throw new Error(data.message || "Failed to send message")
       }
     } catch (error) {
       console.error("Error sending message:", error)
       setFormStatus("error")
-      setTimeout(() => setFormStatus("idle"), 5000)
+      scheduleReset()
     }
   }
 
+  const buttonLabel = {
+    idle: { icon: Send, text: "Send message" },
+    sending: { icon: Loader2, text: "Sending…" },
+    sent: { icon: CheckCircle2, text: "Message sent" },
+    error: { icon: AlertCircle, text: "Send failed" },
+  }[formStatus]
+  const ButtonIcon = buttonLabel.icon
+
+  const details = [
+    { Icon: MapPin, label: "Based in", value: profile.location },
+    { Icon: Briefcase, label: "Availability", value: profile.availability },
+    { Icon: Clock, label: "Response time", value: "Average response time: 24 hours" },
+  ]
+
   return (
-    <section id="contact" className="relative">
-      <ScrollReveal><SectionHeading overline="Get In Touch">Let's <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">Connect</span></SectionHeading></ScrollReveal>
-      
-      <div className="mx-auto max-w-4xl">
-        <ScrollReveal delay={0.15}>
-          <motion.div whileHover={{ scale: 1.01 }} className="cursor-glow relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 p-8 md:p-12 ring-1 ring-white/10">
-            <motion.div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-purple-500/10" animate={{ backgroundPosition: ["0% 0%", "100% 100%", "0% 0%"] }} transition={{ duration: 8, repeat: Infinity, ease: "linear" }} />
-            
-            <div className="relative">
-              {/* Header */}
-              <div className="text-center mb-12">
-                <motion.div whileHover={{ rotate: 360 }} transition={{ duration: 0.6 }} className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-400 ring-1 ring-white/20 shadow-lg">
-                  <Handshake className="h-10 w-10 text-white" />
-                </motion.div>
-                
-                <motion.div animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, repeat: Infinity }} className="mb-6 inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-6 py-2.5 text-sm font-medium text-emerald-400 ring-1 ring-emerald-400/30">
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                  </span>
-                  Available for Opportunities
-                </motion.div>
-                
-                <p className="mx-auto mb-8 max-w-xl text-lg leading-relaxed text-slate-400">
-                  Have a project in mind or want to discuss an opportunity? Send me a message and I'll get back to you within 24 hours.
-                </p>
-              </div>
+    <section id="contact" className="relative isolate py-24 lg:py-32">
+      <ParallaxGlow
+        color="rgb(16 185 129 / 9%)"
+        className="-left-48 top-1/4 h-[30rem] w-[30rem]"
+        from={-70}
+        to={70}
+      />
 
-              {/* Contact Form */}
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Name Field */}
-                  <motion.div whileHover={{ scale: 1.02 }} className="relative">
-                    <label htmlFor="name" className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300">
-                      <User className="h-4 w-4 text-cyan-400" />
-                      Your Name
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      required
-                      placeholder="John Doe"
-                      className="w-full rounded-xl bg-white/5 px-4 py-3 text-white placeholder-slate-500 ring-1 ring-white/10 transition-all focus:ring-2 focus:ring-cyan-400/50 focus:outline-none hover:bg-white/10"
-                    />
-                  </motion.div>
+      <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
+        {/* Direct contact */}
+        <Reveal>
+          <h2 className="font-display text-3xl font-semibold tracking-tight text-ink text-balance sm:text-4xl lg:text-5xl">
+            Let's work together
+          </h2>
+          <p className="mt-4 max-w-md text-base text-mist text-pretty sm:text-lg">
+            I'm open to developer, UI and QA roles. Send a note and I'll reply within 24 hours.
+          </p>
 
-                  {/* Email Field */}
-                  <motion.div whileHover={{ scale: 1.02 }} className="relative">
-                    <label htmlFor="email" className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300">
-                      <Mail className="h-4 w-4 text-cyan-400" />
-                      Your Email
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      required
-                      placeholder="john@example.com"
-                      className="w-full rounded-xl bg-white/5 px-4 py-3 text-white placeholder-slate-500 ring-1 ring-white/10 transition-all focus:ring-2 focus:ring-cyan-400/50 focus:outline-none hover:bg-white/10"
-                    />
-                  </motion.div>
-                </div>
-
-                {/* Subject Field */}
-                <motion.div whileHover={{ scale: 1.02 }} className="relative">
-                  <label htmlFor="subject" className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300">
-                    <Briefcase className="h-4 w-4 text-cyan-400" />
-                    Subject
-                  </label>
-                  <input
-                    type="text"
-                    id="subject"
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleInputChange}
-                    placeholder="Project Inquiry, Job Opportunity, Collaboration..."
-                    className="w-full rounded-xl bg-white/5 px-4 py-3 text-white placeholder-slate-500 ring-1 ring-white/10 transition-all focus:ring-2 focus:ring-cyan-400/50 focus:outline-none hover:bg-white/10"
-                  />
-                </motion.div>
-
-                {/* Message Field */}
-                <motion.div whileHover={{ scale: 1.02 }} className="relative">
-                  <label htmlFor="message" className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300">
-                    <MessageSquare className="h-4 w-4 text-cyan-400" />
-                    Your Message
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleInputChange}
-                    required
-                    rows="5"
-                    maxLength="1000"
-                    placeholder="Tell me about your project or opportunity..."
-                    className="w-full resize-none rounded-xl bg-white/5 px-4 py-3 text-white placeholder-slate-500 ring-1 ring-white/10 transition-all focus:ring-2 focus:ring-cyan-400/50 focus:outline-none hover:bg-white/10"
-                  />
-                  <div className="mt-2 flex justify-between items-center">
-                    <span className="text-xs text-slate-500">
-                      {charCount}/1000 characters
-                    </span>
-                    {formData.message.length > 0 && (
-                      <motion.span
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="text-xs text-cyan-400"
-                      >
-                        Message ready to send
-                      </motion.span>
-                    )}
-                  </div>
-                </motion.div>
-
-                {/* Submit Button */}
-                <motion.div className="flex justify-center">
-                  <MagneticButton 
-                    type="submit"
-                    disabled={formStatus === "sending"}
-                    className="group relative inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 px-8 py-4 font-semibold text-white shadow-lg shadow-cyan-500/25 transition-all hover:shadow-cyan-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {formStatus === "sending" ? (
-                      <>
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        <span>Sending...</span>
-                      </>
-                    ) : formStatus === "sent" ? (
-                      <>
-                        <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-                        <span>Message Sent Successfully!</span>
-                      </>
-                    ) : formStatus === "error" ? (
-                      <>
-                        <AlertCircle className="h-5 w-5 text-red-400" />
-                        <span>Failed to Send - Try Again</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send className="h-5 w-5 transition-all group-hover:translate-x-1" />
-                        <span>Send Message</span>
-                      </>
-                    )}
-                  </MagneticButton>
-                </motion.div>
-
-                {/* Status Message */}
-                <AnimatePresence>
-                  {formStatus === "sent" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
-                      className="text-center"
-                    >
-                      <p className="text-emerald-400 font-medium">
-                        Thank you for your message! I'll get back to you within 24 hours.
-                      </p>
-                    </motion.div>
-                  )}
-                  {formStatus === "error" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
-                      className="text-center"
-                    >
-                      <p className="text-red-400 font-medium">
-                        Something went wrong. Please try again or email me directly.
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </form>
-
-              {/* Alternative Contact Options */}
-              <div className="mt-12 pt-8 border-t border-white/10">
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                  <MagneticButton onClick={copyEmail} className="group relative inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-white/5 px-6 py-3 font-semibold text-white ring-1 ring-white/10 transition-all hover:bg-white/10 hover:ring-cyan-400/50">
-                    {copied ? <><Check className="h-5 w-5 text-emerald-400" /><span className="text-sm">Email Copied!</span></> : <><Copy className="h-5 w-5" /><span className="text-sm">Copy Email Address</span></>}
-                  </MagneticButton>
-                  
-                  <motion.div whileHover={{ scale: 1.05 }} className="inline-flex items-center gap-2 rounded-full bg-white/5 px-6 py-3 text-sm text-slate-400 ring-1 ring-white/10">
-                    <Clock className="h-4 w-4 text-cyan-400" />
-                    <span>Average response time: 24 hours</span>
-                  </motion.div>
-                </div>
-              </div>
+          <SpotlightCard className="mt-8 p-5">
+            <p className="text-sm text-mist">Email</p>
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+              <a href={`mailto:${profile.email}`} className="break-all font-mono text-sm text-ink hover:text-mint sm:text-base">
+                {profile.email}
+              </a>
+              <motion.button
+                type="button"
+                onClick={onCopy}
+                {...press}
+                className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-4 py-2 text-sm font-medium text-ink ring-1 ring-white/10 hover:bg-white/10"
+              >
+                {copied ? <Check className="h-4 w-4 text-mint" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                {copied ? "Copied" : "Copy"}
+              </motion.button>
             </div>
-          </motion.div>
-        </ScrollReveal>
+          </SpotlightCard>
+
+          <ul className="mt-6 space-y-4">
+            {details.map(({ Icon, label, value }) => (
+              <li key={label} className="flex items-start gap-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] text-mint ring-1 ring-white/10">
+                  <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block text-xs text-mist">{label}</span>
+                  <span className="block text-sm text-ink">{value}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 flex items-center gap-3">
+            <motion.a
+              href={profile.links.linkedin}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="LinkedIn"
+              {...press}
+              className="glass flex h-12 w-12 items-center justify-center rounded-full text-mist hover:text-ink"
+            >
+              <LinkedinIcon className="h-5 w-5" />
+            </motion.a>
+            <motion.a
+              href={profile.links.github}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="GitHub"
+              {...press}
+              className="glass flex h-12 w-12 items-center justify-center rounded-full text-mist hover:text-ink"
+            >
+              <GithubIcon className="h-5 w-5" />
+            </motion.a>
+          </div>
+        </Reveal>
+
+        {/* Form */}
+        <Reveal delay={0.1}>
+          <form onSubmit={handleSubmit} noValidate className="glass rounded-3xl p-6 sm:p-8">
+            <div className="grid gap-x-5 sm:grid-cols-2">
+              <Field id="name" label="Name" error={showError("name")}>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  onBlur={handleBlur}
+                  aria-invalid={Boolean(showError("name"))}
+                  aria-describedby="name-error"
+                  placeholder="Your name"
+                  className={cn(fieldClass, showError("name") ? "border-red-400/60 focus:ring-red-400/10" : "border-white/10 focus:border-mint/60 focus:ring-mint/10")}
+                />
+              </Field>
+
+              <Field id="email" label="Email" error={showError("email")}>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  onBlur={handleBlur}
+                  aria-invalid={Boolean(showError("email"))}
+                  aria-describedby="email-error"
+                  placeholder="you@example.com"
+                  className={cn(fieldClass, showError("email") ? "border-red-400/60 focus:ring-red-400/10" : "border-white/10 focus:border-mint/60 focus:ring-mint/10")}
+                />
+              </Field>
+            </div>
+
+            <Field id="subject" label="Subject" optional>
+              <input
+                id="subject"
+                name="subject"
+                type="text"
+                value={formData.subject}
+                onChange={handleInputChange}
+                onBlur={handleBlur}
+                placeholder="What is this about?"
+                className={cn(fieldClass, "border-white/10 focus:border-mint/60 focus:ring-mint/10")}
+              />
+            </Field>
+
+            <Field id="message" label="Message" error={showError("message")}>
+              <textarea
+                id="message"
+                name="message"
+                rows={6}
+                maxLength={1000}
+                value={formData.message}
+                onChange={handleInputChange}
+                onBlur={handleBlur}
+                aria-invalid={Boolean(showError("message"))}
+                aria-describedby="message-error"
+                placeholder="Tell me about the role or project"
+                className={cn(fieldClass, "resize-none", showError("message") ? "border-red-400/60 focus:ring-red-400/10" : "border-white/10 focus:border-mint/60 focus:ring-mint/10")}
+              />
+              <p className="mt-1 text-right font-mono text-xs text-mist">{formData.message.length} / 1000</p>
+            </Field>
+
+            <motion.button
+              type="submit"
+              disabled={formStatus === "sending"}
+              whileHover={formStatus === "sending" ? undefined : { y: -2 }}
+              whileTap={formStatus === "sending" ? undefined : { scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 420, damping: 24 }}
+              className={cn(
+                "mt-2 flex w-full items-center justify-center rounded-full px-6 py-4 text-sm font-semibold ring-1 transition-colors disabled:cursor-not-allowed",
+                formStatus === "sent" && "bg-jade/15 text-mint ring-jade/40",
+                formStatus === "error" && "bg-red-500/15 text-red-300 ring-red-400/40",
+                (formStatus === "idle" || formStatus === "sending") && "bg-mint text-obsidian ring-transparent hover:bg-jade",
+              )}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={formStatus}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.18 }}
+                  className="inline-flex items-center gap-2.5"
+                >
+                  <ButtonIcon className={cn("h-4 w-4", formStatus === "sending" && "animate-spin")} aria-hidden="true" />
+                  {buttonLabel.text}
+                </motion.span>
+              </AnimatePresence>
+            </motion.button>
+
+            <div aria-live="polite" className="min-h-[3rem] pt-4">
+              <AnimatePresence mode="wait">
+                {formStatus === "sent" && (
+                  <motion.p
+                    key="sent"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    className="text-center text-sm font-medium text-mint"
+                  >
+                    Thank you for your message! I'll get back to you within 24 hours.
+                  </motion.p>
+                )}
+                {formStatus === "error" && (
+                  <motion.p
+                    key="error"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    className="text-center text-sm font-medium text-red-300"
+                  >
+                    Something went wrong. Please try again or{" "}
+                    <a href={`mailto:${profile.email}`} className="underline underline-offset-2">
+                      email me directly
+                    </a>
+                    .
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </div>
+          </form>
+        </Reveal>
       </div>
     </section>
-  )
-}
-
-/* ------------------------------------------------------------------ */
-/*  NAVIGATION                                                         */
-/* ------------------------------------------------------------------ */
-
-function Navigation() {
-  const [activeSection, setActiveSection] = useState("hero")
-  const [isScrolled, setIsScrolled] = useState(false)
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
-      const sections = ["hero", "capabilities", "buildlog", "education", "work", "credentials", "contact"]
-      const scrollPos = window.scrollY + 200
-      for (const section of sections) { 
-        const element = document.getElementById(section); 
-        if (element && element.offsetTop <= scrollPos && element.offsetTop + element.offsetHeight > scrollPos) { 
-          setActiveSection(section); 
-          break 
-        } 
-      }
-    }
-    window.addEventListener("scroll", handleScroll); 
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
-  
-  const scrollTo = (id) => { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }) }
-  
-  const navItems = [
-    { id: "capabilities", label: "Skills", icon: Zap }, 
-    { id: "buildlog", label: "Experience", icon: Briefcase },
-    { id: "education", label: "Education", icon: GraduationCap }, 
-    { id: "work", label: "Projects", icon: Rocket },
-    { id: "credentials", label: "Certs", icon: Award }, 
-    { id: "contact", label: "Contact", icon: Mail },
-  ]
-  
-  return (
-    <motion.nav 
-      initial={{ y: -100, opacity: 0 }} 
-      animate={{ y: 0, opacity: 1 }} 
-      transition={{ duration: 0.6, ease: "easeOut" }} 
-      className={cn(
-        "fixed left-1/2 top-6 z-40 -translate-x-1/2 transition-all duration-300", 
-        isScrolled ? "rounded-2xl bg-slate-900/90 px-6 py-3 shadow-2xl ring-1 ring-cyan-400/20 backdrop-blur-xl" : "bg-transparent px-6 py-3"
-      )}
-    >
-      <div className="flex items-center gap-1">
-        {navItems.map((item) => (
-          <button 
-            key={item.id} 
-            onClick={() => scrollTo(item.id)} 
-            className={cn(
-              "group relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300", 
-              activeSection === item.id ? "bg-gradient-to-r from-cyan-400/10 to-purple-400/10 text-cyan-400" : "text-slate-400 hover:text-white"
-            )}
-          >
-            <item.icon className={cn(
-              "h-4 w-4 transition-transform group-hover:scale-110", 
-              activeSection === item.id ? "text-cyan-400" : "text-slate-500"
-            )} />
-            <span className="hidden md:inline">{item.label}</span>
-            {activeSection === item.id && (
-              <motion.div 
-                layoutId="activeNav" 
-                className="absolute inset-0 rounded-xl bg-gradient-to-r from-cyan-400/10 to-purple-400/10" 
-                transition={{ type: "spring", stiffness: 500, damping: 35 }} 
-              />
-            )}
-          </button>
-        ))}
-      </div>
-    </motion.nav>
   )
 }
 
@@ -1193,56 +2250,82 @@ function Navigation() {
 /* ------------------------------------------------------------------ */
 
 function Footer() {
+  const reduce = useReducedMotion()
   const socials = [
-    { href: `mailto:${profile.email}`, label: "Email", Icon: Mail, gradient: "from-cyan-400 to-blue-400" },
-    { href: profile.links.linkedin, label: "LinkedIn", Icon: LinkedinIcon, gradient: "from-blue-400 to-cyan-400" },
-    { href: profile.links.github, label: "GitHub", Icon: GithubIcon, gradient: "from-purple-400 to-pink-400" },
+    { href: `mailto:${profile.email}`, label: "Email", Icon: Mail, external: false },
+    { href: profile.links.linkedin, label: "LinkedIn", Icon: LinkedinIcon, external: true },
+    { href: profile.links.github, label: "GitHub", Icon: GithubIcon, external: true },
   ]
-  
+
   return (
-    <motion.footer 
-      initial={{ opacity: 0 }} 
-      whileInView={{ opacity: 1 }} 
-      viewport={{ once: true }} 
-      className="relative mt-32 border-t border-white/10 pt-12 text-center"
-    >
-      <motion.div 
-        whileHover={{ rotate: 360 }} 
-        transition={{ duration: 0.6 }} 
-        className="mx-auto -mt-9 mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-400 text-lg font-bold text-white shadow-lg shadow-cyan-400/25"
-      >
-        AA
-      </motion.div>
-      
-      <p className="mb-1 font-display text-xl font-bold text-white">{profile.name}</p>
-      <p className="mb-6 text-sm text-slate-400">{profile.role}</p>
-      
-      <div className="flex items-center justify-center gap-4">
-        {socials.map(({ href, label, Icon, gradient }) => (
-          <motion.a 
-            key={label} 
-            href={href} 
-            target="_blank" 
-            rel="noreferrer" 
-            whileHover={{ y: -6, scale: 1.1 }} 
-            whileTap={{ scale: 0.9 }} 
-            aria-label={label} 
-            className={`group relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white/5 text-slate-400 ring-1 ring-white/10 transition-all hover:bg-gradient-to-br ${gradient} hover:text-white hover:shadow-lg`}
+    <footer className="border-t border-white/10 pb-10 pt-12">
+      <div className="flex flex-col items-center justify-between gap-8 sm:flex-row">
+        <div className="text-center sm:text-left">
+          <p className="font-display text-xl font-semibold text-ink">{profile.name}</p>
+          <p className="mt-1 text-sm text-mist">{profile.role}</p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {socials.map(({ href, label, Icon, external }) => (
+            <motion.a
+              key={label}
+              href={href}
+              aria-label={label}
+              {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
+              {...press}
+              className="glass flex h-11 w-11 items-center justify-center rounded-full text-mist hover:text-mint"
+            >
+              <Icon className="h-5 w-5" />
+            </motion.a>
+          ))}
+          <motion.button
+            type="button"
+            aria-label="Back to top"
+            onClick={() => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" })}
+            {...press}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-mint text-obsidian"
           >
-            <Icon className="h-6 w-6 transition-transform group-hover:scale-110" />
-          </motion.a>
-        ))}
+            <ArrowUp className="h-5 w-5" aria-hidden="true" />
+          </motion.button>
+        </div>
       </div>
-      
-      <motion.p 
-        initial={{ opacity: 0 }} 
-        whileInView={{ opacity: 1 }} 
-        transition={{ delay: 0.5 }} 
-        className="mt-8 pb-8 text-sm text-slate-600"
-      >
-        Built with React · Tailwind CSS · Framer Motion
-      </motion.p>
-    </motion.footer>
+
+      <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-white/5 pt-6 text-xs text-mist sm:flex-row">
+        <p>© {new Date().getFullYear()} {profile.name}. All rights reserved.</p>
+        <p className="font-mono">Built with React, Tailwind CSS and Framer Motion</p>
+      </div>
+    </footer>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  TOAST                                                              */
+/* ------------------------------------------------------------------ */
+
+function Toast({ toast }) {
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[80] flex justify-center px-4">
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={toast.id}
+            role="status"
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.3, ease }}
+            className="glass-strong flex items-center gap-3 rounded-full py-3 pl-4 pr-5 text-sm text-ink"
+          >
+            {toast.ok ? (
+              <CheckCircle2 className="h-5 w-5 text-mint" aria-hidden="true" />
+            ) : (
+              <AlertCircle className="h-5 w-5 text-red-300" aria-hidden="true" />
+            )}
+            {toast.ok ? "Email copied to clipboard" : `Couldn't copy. Email me at ${profile.email}`}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   )
 }
 
@@ -1251,33 +2334,40 @@ function Footer() {
 /* ------------------------------------------------------------------ */
 
 export default function App() {
-  const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, mass: 0.1 })
-  
+  const [toast, setToast] = useState(null)
+  const toastTimer = useRef(null)
+
+  useEffect(() => () => clearTimeout(toastTimer.current), [])
+
+  const copyEmail = useCallback(async () => {
+    const ok = await copyToClipboard(profile.email)
+    setToast({ ok, id: Date.now() })
+    clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setToast(null), 2400)
+  }, [])
+
+  const copied = toast?.ok === true
+
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-slate-950">
-      <motion.div 
-        style={{ scaleX }} 
-        className="fixed left-0 top-0 z-50 h-1 w-full origin-left bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400" 
-      />
-      <AnimatedBackground />
-      <CustomCursor />
-      <HireMeButton />
-      <Navigation />
-      
-      <div className="relative z-10 mx-auto max-w-6xl px-6 pb-16">
-        <Hero />
-        <div className="space-y-32 py-16">
-          <StatsCounter />
-          <Skills />
-          <Experience />
-          <Education />
+    <MotionConfig reducedMotion="user">
+      <main className="relative min-h-screen overflow-x-clip bg-obsidian text-ink">
+        <ScrollProgress />
+        <Navigation />
+
+        <Hero onCopy={copyEmail} copied={copied} />
+
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Metrics />
           <Projects />
-          <Certifications />
-          <Contact />
+          <Skills />
+          <Journey />
+          <Credentials />
+          <Contact onCopy={copyEmail} copied={copied} />
+          <Footer />
         </div>
-        <Footer />
-      </div>
-    </main>
+
+        <Toast toast={toast} />
+      </main>
+    </MotionConfig>
   )
 }
